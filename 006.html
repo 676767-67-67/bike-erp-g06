@@ -20,7 +20,6 @@
     padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
-  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   nav { display: flex; gap: 4px; background: var(--dark); padding: 0 20px; flex-wrap: wrap; }
   nav button {
     margin: 0; border-radius: 8px 8px 0 0; background: transparent; color: #C9D3E3;
@@ -99,10 +98,7 @@
 <header>
   <h1>鐵馬精工 ERP｜接單與庫存</h1>
   <span id="userInfo"></span>
-  <div class="header-actions">
-    <button id="btnBackErp" class="secondary hidden" style="margin:0">返回自行車零件廠 ERP</button>
-    <button id="btnLogout" class="secondary hidden" style="margin:0">登出</button>
-  </div>
+  <button id="btnLogout" class="secondary hidden" style="margin:0">登出</button>
 </header>
 <nav id="nav" class="hidden">
   <button data-tab="tabStock" class="active">庫存查詢</button>
@@ -386,9 +382,6 @@ if (firebaseConfig.apiKey.startsWith("請貼上")) {
   document.getElementById("configWarning").classList.remove("hidden");
 }
 
-// 自行車零件廠 ERP 入口網址（可依部署路徑調整，或用 ?erpUrl= 覆寫）
-const ERP_HOME_URL = new URLSearchParams(location.search).get("erpUrl") || "./index.html";
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -408,6 +401,7 @@ const SAMPLE_CUSTOMERS = [
   { code: "C004", name: "GreenWheel B.V.",        region: "荷蘭", terms: "T/T 預付 30%", creditLimit: 500000 },
   { code: "C005", name: "速輪車業行",             region: "台南", terms: "月結 30 天", creditLimit: 100000 }
 ];
+// 示範用產線報廢率基準（可依實際 MES 回寫擴充）
 const SAMPLE_SCRAP_LINES = [
   { line: "L1 鍛造與CNC線", scrapRate: 2.1, defectQty: 42, note: "前輪花鼓同心度微調" },
   { line: "L2 表面陽極處理線", scrapRate: 4.8, defectQty: 96, note: "批次色差偏高，需檢修槽液" },
@@ -460,19 +454,6 @@ function errorText(err) {
   return map[err.code] || ("發生錯誤：" + (err.code || err.message));
 }
 
-// ---------------- 返回自行車零件廠 ERP ----------------
-document.getElementById("btnBackErp").onclick = () => {
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({ type: "NAVIGATE_ERP_HOME" }, "*");
-    return;
-  }
-  if (history.length > 1) {
-    history.back();
-    return;
-  }
-  location.href = ERP_HOME_URL;
-};
-
 // ---------------- 登入／註冊／登出 ----------------
 let isRegisterMode = false;
 document.getElementById("btnSwitch").onclick = () => {
@@ -511,7 +492,6 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("appView").classList.toggle("hidden", !user);
   document.getElementById("nav").classList.toggle("hidden", !user);
   document.getElementById("btnLogout").classList.toggle("hidden", !user);
-  document.getElementById("btnBackErp").classList.toggle("hidden", !user);
   if (!user) {
     currentProfile = null;
     document.getElementById("userInfo").textContent = "";
