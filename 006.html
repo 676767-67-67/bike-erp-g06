@@ -134,4 +134,929 @@
         <div class="stat">產品數<b id="statProducts">0</b></div>
         <div class="stat">未出貨訂單<b id="statOpen">0</b></div>
         <div class="stat">可用量不足的產品<b id="statShort">0</b></div>
-        <div class
+        <div class="stat">待處理預警<b id="statAlerts">0</b></div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h2>產品庫存</h2>
+        <p style="margin:0">可用量 = 現有庫存 − 已承諾量（已接單、尚未出貨的數量）。橘色列代表可用量低於安全庫存。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>料號</th><th>品名</th><th class="num">售價</th><th class="num">現有庫存</th>
+            <th class="num">已承諾量</th><th class="num">可用量</th><th class="num">安全庫存</th><th>狀態</th></tr></thead>
+          <tbody id="stockTable"></tbody>
+        </table></div>
+        <div id="stockMsg" class="msg"></div>
+      </div>
+      <div class="card" id="seedCard">
+        <h2>載入個案範例資料</h2>
+        <p style="margin:0">把個案資料包裡的 3 項產品（含期初庫存）和 5 家客戶寫入資料庫。已存在的料號、客戶編號會被覆蓋為期初值。</p>
+        <button id="btnSeed" class="secondary">載入範例資料</button>
+        <div id="seedMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ========== 接單 ========== -->
+    <div id="tabOrder" class="tab hidden">
+      <div class="card">
+        <h2>新增銷售訂單</h2>
+        <div class="row">
+          <div><label for="oCustomer">客戶</label><select id="oCustomer"></select></div>
+          <div><label for="oProduct">產品</label><select id="oProduct"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="oQty">數量</label><input id="oQty" type="number" min="1" step="1" value="10"></div>
+          <div><label for="oPrice">單價</label><input id="oPrice" type="number" min="0" step="1"></div>
+          <div><label for="oDue">預計交期</label><input id="oDue" type="date"></div>
+        </div>
+        <div id="availBox" class="avail">請選擇產品</div>
+        <button id="btnCreateOrder">建立訂單</button>
+        <div id="orderMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ========== 訂單清單 ========== -->
+    <div id="tabList" class="tab hidden">
+      <div class="card">
+        <h2>訂單清單</h2>
+        <div class="row">
+          <div><label for="fStatus">狀態篩選</label>
+            <select id="fStatus"><option value="">全部</option><option>已接單</option><option>已出貨</option><option>已取消</option></select>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>訂單號碼</th><th>客戶</th><th>產品</th><th class="num">數量</th><th class="num">金額</th>
+            <th>交期</th><th>狀態</th><th>操作</th></tr></thead>
+          <tbody id="orderTable"></tbody>
+        </table></div>
+        <div id="listMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ========== 產品主檔 ========== -->
+    <div id="tabProducts" class="tab hidden">
+      <div class="card">
+        <h2 id="prodFormTitle">新增產品主檔</h2>
+        <p style="margin:0 0 8px">以「料號」作為資料庫唯一編號（不可重複）。</p>
+        <div class="row">
+          <div><label for="pmCode">料號 *</label><input id="pmCode" type="text" placeholder="例如：FG-004"></div>
+          <div><label for="pmName">品名 *</label><input id="pmName" type="text" placeholder="例如：碳纖維把手"></div>
+          <div><label for="pmUnit">單位 *</label><input id="pmUnit" type="text" placeholder="例如：支、個、對"></div>
+        </div>
+        <div class="row">
+          <div><label for="pmStdCost">標準成本 *</label><input id="pmStdCost" type="number" min="0" step="1" placeholder="0"></div>
+          <div><label for="pmSafety">安全庫存 *</label><input id="pmSafety" type="number" min="0" step="1" placeholder="0"></div>
+        </div>
+        <div class="btn-group">
+          <button id="btnSaveProduct">新增產品</button>
+          <button id="btnCancelProductEdit" type="button" class="secondary hidden">取消修改</button>
+        </div>
+        <div id="prodFormMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>產品主檔清單</h2>
+        <div class="table-wrap"><table>
+          <thead>
+            <tr><th>料號</th><th>品名</th><th>單位</th><th class="num">標準成本</th><th class="num">安全庫存</th><th>操作</th></tr>
+          </thead>
+          <tbody id="prodMasterTable"></tbody>
+        </table></div>
+        <div id="prodListMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ========== 智慧助理與預警（同頁三模組切換，不開新頁） ========== -->
+    <div id="tabAiHub" class="tab hidden">
+      <div class="card">
+        <h2>智慧營運中心</h2>
+        <div class="sub-nav" id="aiSubNav">
+          <button data-sub="subForecast" class="active">1. 智慧需求預測與補貨</button>
+          <button data-sub="subAlerts" class="secondary">2. 異常偵測與風險預警</button>
+          <button data-sub="subNlq" class="secondary">3. 自然語言查詢與 AI 助理</button>
+        </div>
+
+        <!-- 1. 智慧需求預測與自動補貨 -->
+        <div id="subForecast" class="ai-sub">
+          <p style="margin:0 0 8px">結合歷史銷量、季節性、促銷檔期與外部變數（天氣、市場趨勢）計算預測需求，並自動產生採購或生產建議單。</p>
+          <div class="row">
+            <div><label for="fcHorizon">預測天數</label><input id="fcHorizon" type="number" min="7" max="90" value="30"></div>
+            <div><label for="fcSeason">季節性係數</label><input id="fcSeason" type="number" step="0.05" min="0.5" max="2" value="1.15"></div>
+            <div><label for="fcPromo">促銷檔期加成 (%)</label><input id="fcPromo" type="number" step="1" min="0" max="100" value="15"></div>
+            <div>
+              <label for="fcWeather">天氣變數</label>
+              <select id="fcWeather">
+                <option value="1.0">常態晴朗 (1.00x)</option>
+                <option value="1.12">騎行旺季／乾爽 (1.12x)</option>
+                <option value="0.9">連日降雨 (0.90x)</option>
+              </select>
+            </div>
+            <div>
+              <label for="fcTrend">市場趨勢</label>
+              <select id="fcTrend">
+                <option value="1.0">持平 (1.00x)</option>
+                <option value="1.18">電動自行車升溫 (1.18x)</option>
+                <option value="0.88">保守觀望 (0.88x)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btnRunForecast">計算預測與建議單</button>
+            <button id="btnSaveSuggestions" type="button" class="secondary">寫入採購／生產建議單 (Firestore)</button>
+          </div>
+          <div id="forecastMsg" class="msg"></div>
+          <div class="table-wrap"><table>
+            <thead><tr>
+              <th>料號</th><th>品名</th><th class="num">預測需求</th><th class="num">可用量</th>
+              <th class="num">建議補量</th><th>建議類型</th><th>依據摘要</th>
+            </tr></thead>
+            <tbody id="forecastTable"></tbody>
+          </table></div>
+
+          <h3>已儲存的補貨／生產建議單</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>單號</th><th>料號</th><th>類型</th><th class="num">建議量</th><th>狀態</th><th>操作</th></tr></thead>
+            <tbody id="suggestionTable"></tbody>
+          </table></div>
+        </div>
+
+        <!-- 2. 異常偵測與風險預警 -->
+        <div id="subAlerts" class="ai-sub hidden">
+          <p style="margin:0 0 8px">自動比對毛利率波動、交期延遲、呆滯庫存上升與應收帳款逾期風險，並可推播警示給對應負責人。</p>
+          <div class="row">
+            <div><label for="thMarginDrop">毛利率低於標準門檻 (%)</label><input id="thMarginDrop" type="number" value="8" step="1"></div>
+            <div><label for="thSlowDays">呆滯庫存天數門檻</label><input id="thSlowDays" type="number" value="45" step="5"></div>
+            <div><label for="ownerSales">業務／AR 負責人</label><input id="ownerSales" type="text" value="業務部主管"></div>
+            <div><label for="ownerSupply">生管／採購負責人</label><input id="ownerSupply" type="text" value="生管課長"></div>
+          </div>
+          <div class="btn-group">
+            <button id="btnScanAlerts">立即掃描異常</button>
+            <button id="btnDispatchAlerts" type="button" class="secondary">推播警示給負責人</button>
+          </div>
+          <div id="alertMsg" class="msg"></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>類型</th><th>等級</th><th>對象</th><th>說明</th><th>建議負責人</th></tr></thead>
+            <tbody id="alertScanTable"></tbody>
+          </table></div>
+
+          <h3>已推播警示紀錄</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>時間</th><th>類型</th><th>負責人</th><th>說明</th><th>狀態</th><th>操作</th></tr></thead>
+            <tbody id="dispatchedAlertTable"></tbody>
+          </table></div>
+        </div>
+
+        <!-- 3. 自然語言查詢與 AI 助理 -->
+        <div id="subNlq" class="ai-sub hidden">
+          <p style="margin:0 0 8px">直接用口語查詢營運現況並產生報表（可選填 Gemini API Key 啟用 LLM 語意解析；未填寫則自動使用本機即時彙整）。</p>
+          <div class="row">
+            <div><label for="geminiKey">Gemini API Key（選填）</label><input id="geminiKey" type="password" placeholder="留空即使用本機智慧彙整"></div>
+            <div><label for="nlqQuestion">提問內容</label><input id="nlqQuestion" type="text" value="這張訂單毛利為什麼低於標準？"></div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip" data-q="上個月哪條產線報廢率最高？">上個月哪條產線報廢率最高？</button>
+            <button type="button" class="chip" data-q="這張訂單毛利為什麼低於標準？">這張訂單毛利為什麼低於標準？</button>
+            <button type="button" class="chip" data-q="目前哪些產品需要補貨或逾期風險最高？">目前哪些產品需要補貨或逾期風險最高？</button>
+          </div>
+          <div class="btn-group">
+            <button id="btnAskAi">產生即時報表</button>
+            <button id="btnExportCsv" type="button" class="secondary">匯出報表 CSV</button>
+          </div>
+          <div id="nlqMsg" class="msg"></div>
+          <div id="nlqReport" class="report-box">尚未產生報表，請輸入問題並按「產生即時報表」。</div>
+          <div class="table-wrap"><table>
+            <thead><tr id="nlqTableHead"></tr></thead>
+            <tbody id="nlqTableBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 個人資料 ========== -->
+    <div id="tabProfile" class="tab hidden">
+      <div class="card">
+        <h2>個人資料</h2>
+        <p style="margin:0 0 12px">檢視與更新你的帳號基本資訊。電子郵件與系統角色由系統管理。</p>
+        <div class="row">
+          <div><label for="pEmail">電子郵件</label><input id="pEmail" type="email" readonly></div>
+          <div><label for="pRole">角色權限</label><input id="pRole" type="text" readonly></div>
+        </div>
+        <div class="row">
+          <div><label for="pName">姓名</label><input id="pName" type="text" placeholder="請輸入姓名"></div>
+          <div><label for="pDept">部門／職稱</label><input id="pDept" type="text" placeholder="例如：業務部／接單專員"></div>
+        </div>
+        <div class="row">
+          <div><label for="pPhone">聯絡電話</label><input id="pPhone" type="tel" placeholder="例如：0912-345-678"></div>
+          <div><label for="pNote">備註</label><input id="pNote" type="text" placeholder="選填，例如：負責中區客戶"></div>
+        </div>
+        <div class="btn-group">
+          <button id="btnSaveProfile">儲存個人資料</button>
+          <button id="btnResetPassword" type="button" class="secondary">寄送密碼重設信</button>
+        </div>
+        <div id="profileMsg" class="msg"></div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, getDoc, getDocs,
+  updateDoc, deleteDoc, query, orderBy, serverTimestamp, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ---------------- 請貼上你們的 firebaseConfig ----------------
+const firebaseConfig = {
+  apiKey: "AIzaSyBWxStgVCcX81nHXljcNZwoTRuWpIthr-g",
+  authDomain: "bike-erp-g06-aaaf6.firebaseapp.com",
+  projectId: "bike-erp-g06-aaaf6",
+  storageBucket: "bike-erp-g06-aaaf6.firebasestorage.app",
+  messagingSenderId: "810137580184",
+  appId: "1:810137580184:web:daf7f5c26a355eac8296ed"
+};
+if (firebaseConfig.apiKey.startsWith("請貼上")) {
+  document.getElementById("configWarning").classList.remove("hidden");
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let currentUser = null;
+let currentProfile = null;
+
+// ---------------- 個案範例資料 ----------------
+const SAMPLE_PRODUCTS = [
+  { code: "FG-001", name: "鋁合金踏板（一對）", unit: "對", price: 650, stdCost: 420, stock: 120, safety: 50 },
+  { code: "FG-002", name: "鋁合金座管",         unit: "支", price: 520, stdCost: 300, stock: 80,  safety: 30 },
+  { code: "FG-003", name: "前輪花鼓",           unit: "個", price: 880, stdCost: 520, stock: 40,  safety: 20 }
+];
+const SAMPLE_CUSTOMERS = [
+  { code: "C001", name: "大雅單車有限公司",       region: "台中", terms: "月結 30 天", creditLimit: 200000 },
+  { code: "C002", name: "風馳自行車股份有限公司", region: "彰化", terms: "月結 60 天", creditLimit: 300000 },
+  { code: "C003", name: "山野戶外用品社",         region: "新竹", terms: "貨到付現",   creditLimit: 50000 },
+  { code: "C004", name: "GreenWheel B.V.",        region: "荷蘭", terms: "T/T 預付 30%", creditLimit: 500000 },
+  { code: "C005", name: "速輪車業行",             region: "台南", terms: "月結 30 天", creditLimit: 100000 }
+];
+// 示範用產線報廢率基準（可依實際 MES 回寫擴充）
+const SAMPLE_SCRAP_LINES = [
+  { line: "L1 鍛造與CNC線", scrapRate: 2.1, defectQty: 42, note: "前輪花鼓同心度微調" },
+  { line: "L2 表面陽極處理線", scrapRate: 4.8, defectQty: 96, note: "批次色差偏高，需檢修槽液" },
+  { line: "L3 組裝與品檢線", scrapRate: 1.4, defectQty: 21, note: "運作穩定" }
+];
+
+async function setData(collectionName, id, data) {
+  return setDoc(doc(db, collectionName, id), {
+    ...data, updatedBy: currentUser.email, updatedAt: serverTimestamp()
+  }, { merge: true });
+}
+async function listData(collectionName, sortField) {
+  const ref = collection(db, collectionName);
+  const q = sortField ? query(ref, orderBy(sortField)) : ref;
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+async function getData(collectionName, id) {
+  const snap = await getDoc(doc(db, collectionName, id));
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+async function deleteData(collectionName, id) {
+  return deleteDoc(doc(db, collectionName, id));
+}
+function showMsg(elementId, text, type) {
+  const el = document.getElementById(elementId);
+  el.textContent = text;
+  el.className = "msg " + type;
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function money(n) { return Number(n || 0).toLocaleString("zh-TW"); }
+function errorText(err) {
+  const map = {
+    "auth/invalid-email": "電子郵件格式不正確",
+    "auth/missing-password": "請輸入密碼",
+    "auth/weak-password": "密碼至少要 6 碼",
+    "auth/email-already-in-use": "這個電子郵件已經註冊過了，請直接登入",
+    "auth/invalid-credential": "帳號或密碼錯誤",
+    "auth/too-many-requests": "嘗試太多次，請稍後再試",
+    "auth/configuration-not-found": "Firebase 尚未啟用「電子郵件/密碼」登入",
+    "auth/operation-not-allowed": "Firebase 尚未啟用「電子郵件/密碼」登入",
+    "auth/invalid-api-key": "firebaseConfig 貼錯了，請重新複製",
+    "auth/network-request-failed": "網路連線失敗",
+    "permission-denied": "沒有權限：請確認已登入，且 Firestore 規則已發布"
+  };
+  return map[err.code] || ("發生錯誤：" + (err.code || err.message));
+}
+
+// ---------------- 登入／註冊／登出 ----------------
+let isRegisterMode = false;
+document.getElementById("btnSwitch").onclick = () => {
+  isRegisterMode = !isRegisterMode;
+  document.getElementById("authTitle").textContent = isRegisterMode ? "註冊" : "登入";
+  document.getElementById("btnAuth").textContent = isRegisterMode ? "註冊" : "登入";
+  document.getElementById("btnSwitch").textContent = isRegisterMode ? "已經有帳號？登入" : "還沒有帳號？註冊";
+  document.getElementById("nameField").classList.toggle("hidden", !isRegisterMode);
+  document.getElementById("authMsg").className = "msg";
+};
+document.getElementById("btnAuth").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  try {
+    if (isRegisterMode) {
+      const name = document.getElementById("regName").value.trim() || email;
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name, email, role: "一般使用者", dept: "", phone: "", note: "", createdAt: serverTimestamp()
+      });
+      currentProfile = { name, email, role: "一般使用者", dept: "", phone: "", note: "" };
+      showUser();
+      renderProfile();
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (err) {
+    showMsg("authMsg", errorText(err), "err");
+  }
+};
+document.getElementById("btnLogout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  document.getElementById("authView").classList.toggle("hidden", !!user);
+  document.getElementById("appView").classList.toggle("hidden", !user);
+  document.getElementById("nav").classList.toggle("hidden", !user);
+  document.getElementById("btnLogout").classList.toggle("hidden", !user);
+  if (!user) {
+    currentProfile = null;
+    document.getElementById("userInfo").textContent = "";
+    return;
+  }
+  try {
+    currentProfile = await getData("users", user.uid) || currentProfile
+      || { name: user.email, email: user.email, role: "一般使用者", dept: "", phone: "", note: "" };
+  } catch {
+    currentProfile = { name: user.email, email: user.email, role: "一般使用者", dept: "", phone: "", note: "" };
+  }
+  showUser();
+  renderProfile();
+  refreshAll();
+});
+function showUser() {
+  if (!currentProfile) return;
+  document.getElementById("userInfo").innerHTML =
+    esc(currentProfile.name) + ' <span class="badge">' + esc(currentProfile.role) + "</span>";
+}
+
+// ---------------- 個人資料 ----------------
+function renderProfile() {
+  if (!currentUser) return;
+  const p = currentProfile || {};
+  document.getElementById("pEmail").value = p.email || currentUser.email || "";
+  document.getElementById("pRole").value = p.role || "一般使用者";
+  document.getElementById("pName").value = p.name || "";
+  document.getElementById("pDept").value = p.dept || "";
+  document.getElementById("pPhone").value = p.phone || "";
+  document.getElementById("pNote").value = p.note || "";
+}
+document.getElementById("btnSaveProfile").onclick = async () => {
+  if (!currentUser) return;
+  const name = document.getElementById("pName").value.trim();
+  const dept = document.getElementById("pDept").value.trim();
+  const phone = document.getElementById("pPhone").value.trim();
+  const note = document.getElementById("pNote").value.trim();
+  if (!name) return showMsg("profileMsg", "請輸入姓名", "err");
+  try {
+    await setData("users", currentUser.uid, {
+      name, email: currentUser.email, role: currentProfile?.role || "一般使用者", dept, phone, note
+    });
+    currentProfile = { ...(currentProfile || {}), name, email: currentUser.email, role: currentProfile?.role || "一般使用者", dept, phone, note };
+    showUser();
+    renderProfile();
+    showMsg("profileMsg", "個人資料已儲存", "ok");
+  } catch (err) {
+    showMsg("profileMsg", errorText(err), "err");
+  }
+};
+document.getElementById("btnResetPassword").onclick = async () => {
+  if (!currentUser?.email) return;
+  if (!confirm(`確定要寄送密碼重設信至 ${currentUser.email} 嗎？`)) return;
+  try {
+    await sendPasswordResetEmail(auth, currentUser.email);
+    showMsg("profileMsg", `已寄出密碼重設信至 ${currentUser.email}，請查收信件`, "ok");
+  } catch (err) {
+    showMsg("profileMsg", errorText(err), "err");
+  }
+};
+
+// ---------------- 主分頁與子分頁切換（不開新頁） ----------------
+document.querySelectorAll("#nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("hidden", t.id !== btn.dataset.tab));
+    refreshAll();
+  };
+});
+document.querySelectorAll("#aiSubNav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#aiSubNav button").forEach(b => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.classList.toggle("secondary", !active);
+    });
+    document.querySelectorAll(".ai-sub").forEach(s => s.classList.toggle("hidden", s.id !== btn.dataset.sub));
+  };
+});
+
+// ---------------- 資料快取與計算 ----------------
+let products = [], customers = [], orders = [], suggestions = [], alerts = [];
+let latestForecastRows = [], latestScannedAlerts = [], latestReportRows = [];
+
+function committedQty(productCode, excludeOrderId) {
+  return orders
+    .filter(o => o.status === "已接單" && o.productCode === productCode && o.id !== excludeOrderId)
+    .reduce((sum, o) => sum + Number(o.qty || 0), 0);
+}
+function availableQty(p) { return Number(p.stock || 0) - committedQty(p.code); }
+
+async function refreshAll() {
+  try {
+    const [pRes, cRes, oRes] = await Promise.all([
+      listData("products", "code"), listData("customers", "code"), listData("orders", "orderNo")
+    ]);
+    products = pRes; customers = cRes; orders = oRes;
+    try { suggestions = await listData("replenishment_suggestions", "createdAt"); } catch { suggestions = []; }
+    try { alerts = await listData("alerts", "createdAt"); } catch { alerts = []; }
+  } catch (err) {
+    showMsg("stockMsg", errorText(err), "err");
+    return;
+  }
+  renderStock();
+  renderOrderForm();
+  renderOrders();
+  renderProductMaster();
+  renderProfile();
+  computeForecast();
+  renderSuggestions();
+  scanRisks();
+  renderDispatchedAlerts();
+}
+
+// ---------------- 產品主檔 ----------------
+let editingProductCode = null;
+function resetProductForm() {
+  editingProductCode = null;
+  document.getElementById("prodFormTitle").textContent = "新增產品主檔";
+  const codeInput = document.getElementById("pmCode");
+  codeInput.value = ""; codeInput.readOnly = false;
+  document.getElementById("pmName").value = "";
+  document.getElementById("pmUnit").value = "";
+  document.getElementById("pmStdCost").value = "";
+  document.getElementById("pmSafety").value = "";
+  document.getElementById("btnSaveProduct").textContent = "新增產品";
+  document.getElementById("btnCancelProductEdit").classList.add("hidden");
+}
+function renderProductMaster() {
+  document.getElementById("prodMasterTable").innerHTML = products.map(p => `
+    <tr>
+      <td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.unit || "")}</td>
+      <td class="num">${money(p.stdCost)}</td><td class="num">${money(p.safety)}</td>
+      <td>
+        <button class="small secondary" data-edit-prod="${esc(p.code)}">修改</button>
+        <button class="small danger" data-del-prod="${esc(p.code)}">刪除</button>
+      </td>
+    </tr>`).join("") || '<tr><td colspan="6">尚無產品主檔資料</td></tr>';
+  document.querySelectorAll("[data-edit-prod]").forEach(b => b.onclick = () => startEditProduct(b.dataset.editProd));
+  document.querySelectorAll("[data-del-prod]").forEach(b => b.onclick = () => removeProduct(b.dataset.delProd));
+}
+function startEditProduct(code) {
+  const p = products.find(x => x.code === code);
+  if (!p) return;
+  editingProductCode = p.code;
+  document.getElementById("prodFormTitle").textContent = `修改產品主檔（${p.code}）`;
+  const codeInput = document.getElementById("pmCode");
+  codeInput.value = p.code; codeInput.readOnly = true;
+  document.getElementById("pmName").value = p.name || "";
+  document.getElementById("pmUnit").value = p.unit || "";
+  document.getElementById("pmStdCost").value = p.stdCost ?? 0;
+  document.getElementById("pmSafety").value = p.safety ?? 0;
+  document.getElementById("btnSaveProduct").textContent = "儲存修改";
+  document.getElementById("btnCancelProductEdit").classList.remove("hidden");
+  document.getElementById("prodFormMsg").className = "msg";
+}
+document.getElementById("btnCancelProductEdit").onclick = () => { resetProductForm(); document.getElementById("prodFormMsg").className = "msg"; };
+document.getElementById("btnSaveProduct").onclick = async () => {
+  const code = document.getElementById("pmCode").value.trim().toUpperCase();
+  const name = document.getElementById("pmName").value.trim();
+  const unit = document.getElementById("pmUnit").value.trim();
+  const stdCost = Number(document.getElementById("pmStdCost").value);
+  const safety = Number(document.getElementById("pmSafety").value);
+  if (!code || code.includes("/") || !name || !unit) return showMsg("prodFormMsg", "請完整填寫料號、品名、單位（料號不可含 /）", "err");
+  if (Number.isNaN(stdCost) || stdCost < 0 || !Number.isInteger(safety) || safety < 0) {
+    return showMsg("prodFormMsg", "標準成本與安全庫存須為非負數（安全庫存須為整數）", "err");
+  }
+  try {
+    if (!editingProductCode) {
+      if (products.some(x => String(x.code).toUpperCase() === code) || await getData("products", code)) {
+        return showMsg("prodFormMsg", `料號「${code}」已存在！`, "err");
+      }
+      await setData("products", code, { code, name, unit, stdCost, safety, price: 0, stock: 0, createdBy: currentUser.email, createdAt: serverTimestamp() });
+      showMsg("prodFormMsg", `已新增產品主檔：${code} ${name}`, "ok");
+    } else {
+      await setData("products", editingProductCode, { code: editingProductCode, name, unit, stdCost, safety });
+      showMsg("prodFormMsg", `已更新產品主檔：${editingProductCode} ${name}`, "ok");
+    }
+    resetProductForm();
+    await refreshAll();
+  } catch (err) {
+    showMsg("prodFormMsg", errorText(err), "err");
+  }
+};
+async function removeProduct(code) {
+  const p = products.find(x => x.code === code);
+  if (!p) return;
+  if (orders.some(o => o.productCode === code && o.status === "已接單")) {
+    return showMsg("prodListMsg", `料號 ${code} 尚有未出貨訂單，無法刪除！`, "err");
+  }
+  if (!confirm(`確定要刪除產品主檔「${code} ${p.name}」嗎？`)) return;
+  try {
+    await deleteData("products", code);
+    if (editingProductCode === code) resetProductForm();
+    showMsg("prodListMsg", `已刪除產品主檔：${code} ${p.name}`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("prodListMsg", errorText(err), "err");
+  }
+}
+
+// ---------------- 庫存查詢 ----------------
+function renderStock() {
+  let shortCount = 0;
+  document.getElementById("stockTable").innerHTML = products.map(p => {
+    const committed = committedQty(p.code);
+    const avail = Number(p.stock || 0) - committed;
+    const low = avail < Number(p.safety || 0);
+    if (low) shortCount++;
+    const state = avail < 0 ? "缺貨，需生產 " + (-avail) : (low ? "低於安全庫存" : "正常");
+    return `<tr class="${low ? "low" : ""}">
+      <td>${esc(p.code)}</td><td>${esc(p.name)}</td><td class="num">${money(p.price)}</td>
+      <td class="num">${money(p.stock)}</td><td class="num">${money(committed)}</td>
+      <td class="num"><b>${money(avail)}</b></td><td class="num">${money(p.safety)}</td><td>${esc(state)}</td></tr>`;
+  }).join("") || '<tr><td colspan="8">尚無產品資料，請按下方「載入範例資料」</td></tr>';
+  document.getElementById("statProducts").textContent = products.length;
+  document.getElementById("statOpen").textContent = orders.filter(o => o.status === "已接單").length;
+  document.getElementById("statShort").textContent = shortCount;
+  document.getElementById("statAlerts").textContent = alerts.filter(a => a.status !== "已處理").length;
+}
+document.getElementById("btnSeed").onclick = async () => {
+  if (!confirm("確定要載入範例資料嗎？同料號的庫存會被重設為期初值。")) return;
+  try {
+    for (const p of SAMPLE_PRODUCTS) await setData("products", p.code, p);
+    for (const c of SAMPLE_CUSTOMERS) await setData("customers", c.code, c);
+    showMsg("seedMsg", "已載入 3 項產品、5 家客戶", "ok");
+    refreshAll();
+  } catch (err) {
+    showMsg("seedMsg", errorText(err), "err");
+  }
+};
+
+// ---------------- 接單 ----------------
+function renderOrderForm() {
+  const cSel = document.getElementById("oCustomer");
+  const pSel = document.getElementById("oProduct");
+  const keepC = cSel.value, keepP = pSel.value;
+  cSel.innerHTML = '<option value="">請選擇</option>' + customers.map(c => `<option value="${esc(c.code)}">${esc(c.code)} ${esc(c.name)}</option>`).join("");
+  pSel.innerHTML = '<option value="">請選擇</option>' + products.map(p => `<option value="${esc(p.code)}">${esc(p.code)} ${esc(p.name)}</option>`).join("");
+  cSel.value = keepC; pSel.value = keepP;
+  updateAvail();
+}
+function updateAvail() {
+  const box = document.getElementById("availBox");
+  const p = products.find(x => x.code === document.getElementById("oProduct").value);
+  if (!p) { box.className = "avail"; box.textContent = "請選擇產品"; return; }
+  const qty = Number(document.getElementById("oQty").value || 0);
+  const avail = availableQty(p);
+  const after = avail - qty;
+  box.className = "avail" + (after < 0 ? " short" : "");
+  box.textContent = `現有庫存 ${money(p.stock)}，已承諾 ${money(committedQty(p.code))}，可用量 ${money(avail)}。`
+    + (after < 0 ? `接下這張訂單後會短缺 ${money(-after)} ${p.unit || ""}，需安排生產。` : `接單後剩餘可用量 ${money(after)}。`);
+}
+document.getElementById("oProduct").onchange = () => {
+  const p = products.find(x => x.code === document.getElementById("oProduct").value);
+  if (p) document.getElementById("oPrice").value = p.price;
+  updateAvail();
+};
+document.getElementById("oQty").oninput = updateAvail;
+function nextOrderNo() {
+  const d = new Date();
+  const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  const prefix = "SO" + ymd + "-";
+  const seq = orders.filter(o => String(o.orderNo).startsWith(prefix)).length + 1;
+  return prefix + String(seq).padStart(3, "0");
+}
+document.getElementById("btnCreateOrder").onclick = async () => {
+  const c = customers.find(x => x.code === document.getElementById("oCustomer").value);
+  const p = products.find(x => x.code === document.getElementById("oProduct").value);
+  const qty = Number(document.getElementById("oQty").value);
+  const price = Number(document.getElementById("oPrice").value);
+  const due = document.getElementById("oDue").value;
+  if (!c || !p || !Number.isInteger(qty) || qty <= 0 || !(price >= 0) || !due) {
+    return showMsg("orderMsg", "請完整填寫客戶、產品、數量、單價與交期", "err");
+  }
+  const short = qty - availableQty(p);
+  if (short > 0 && !confirm(`可用量不足，會短缺 ${short}。仍要接單嗎？`)) return;
+  const orderNo = nextOrderNo();
+  try {
+    await setData("orders", orderNo, {
+      orderNo, customerCode: c.code, customerName: c.name,
+      productCode: p.code, productName: p.name, qty, price, amount: qty * price,
+      dueDate: due, status: "已接單", createdBy: currentUser.email, createdAt: serverTimestamp()
+    });
+    showMsg("orderMsg", `已建立訂單 ${orderNo}，金額 ${money(qty * price)} 元`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("orderMsg", errorText(err), "err");
+  }
+};
+
+// ---------------- 訂單清單 ----------------
+document.getElementById("fStatus").onchange = renderOrders;
+function renderOrders() {
+  const f = document.getElementById("fStatus").value;
+  const rows = orders.filter(o => !f || o.status === f).slice().reverse();
+  const cls = { "已接單": "st-open", "已出貨": "st-shipped", "已取消": "st-cancel" };
+  document.getElementById("orderTable").innerHTML = rows.map(o => `
+    <tr>
+      <td>${esc(o.orderNo)}</td><td>${esc(o.customerName)}</td><td>${esc(o.productName)}</td>
+      <td class="num">${money(o.qty)}</td><td class="num">${money(o.amount)}</td><td>${esc(o.dueDate)}</td>
+      <td><span class="status ${cls[o.status] || ""}">${esc(o.status)}</span></td>
+      <td>${o.status === "已接單"
+        ? `<button class="small" data-ship="${esc(o.id)}">出貨</button><button class="small danger" data-cancel="${esc(o.id)}">取消</button>`
+        : ""}</td>
+    </tr>`).join("") || '<tr><td colspan="8">沒有訂單</td></tr>';
+  document.querySelectorAll("[data-ship]").forEach(btn => btn.onclick = () => shipOrder(btn.dataset.ship));
+  document.querySelectorAll("[data-cancel]").forEach(btn => btn.onclick = () => cancelOrder(btn.dataset.cancel));
+}
+async function shipOrder(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order || order.status !== "已接單") return;
+  if (!confirm(`確定要為訂單 ${order.orderNo} 出貨並扣減庫存嗎？`)) return;
+  try {
+    await runTransaction(db, async (tx) => {
+      const orderRef = doc(db, "orders", orderId);
+      const prodRef = doc(db, "products", order.productCode);
+      const [oSnap, pSnap] = await Promise.all([tx.get(orderRef), tx.get(prodRef)]);
+      if (!oSnap.exists() || oSnap.data().status !== "已接單") throw new Error("訂單狀態已變更");
+      if (!pSnap.exists()) throw new Error("找不到產品主檔");
+      const stock = Number(pSnap.data().stock || 0);
+      const qty = Number(oSnap.data().qty || 0);
+      if (stock < qty) throw new Error(`現有庫存不足（現有 ${stock}，需扣 ${qty}）`);
+      tx.update(prodRef, { stock: stock - qty, updatedBy: currentUser.email, updatedAt: serverTimestamp() });
+      tx.update(orderRef, { status: "已出貨", shippedBy: currentUser.email, shippedAt: serverTimestamp(), updatedBy: currentUser.email, updatedAt: serverTimestamp() });
+    });
+    showMsg("listMsg", `訂單 ${order.orderNo} 已出貨並扣減庫存`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("listMsg", err.message || errorText(err), "err");
+  }
+}
+async function cancelOrder(orderId) {
+  const order = orders.find(o => o.id === orderId);
+  if (!order || order.status !== "已接單") return;
+  if (!confirm(`確定要取消訂單 ${order.orderNo} 嗎？`)) return;
+  try {
+    await updateDoc(doc(db, "orders", orderId), { status: "已取消", updatedBy: currentUser.email, updatedAt: serverTimestamp() });
+    showMsg("listMsg", `訂單 ${order.orderNo} 已取消`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("listMsg", errorText(err), "err");
+  }
+}
+
+// ---------------- 1. 智慧需求預測與自動補貨 ----------------
+function computeForecast() {
+  const horizon = Math.max(7, Number(document.getElementById("fcHorizon")?.value || 30));
+  const season = Number(document.getElementById("fcSeason")?.value || 1);
+  const promoFactor = 1 + Number(document.getElementById("fcPromo")?.value || 0) / 100;
+  const weather = Number(document.getElementById("fcWeather")?.value || 1);
+  const trend = Number(document.getElementById("fcTrend")?.value || 1);
+  const mult = season * promoFactor * weather * trend * (horizon / 30);
+
+  latestForecastRows = products.map(p => {
+    const histQty = orders
+      .filter(o => o.productCode === p.code && o.status !== "已取消")
+      .reduce((s, o) => s + Number(o.qty || 0), 0);
+    const baseDemand = histQty > 0 ? histQty : Number(p.safety || 20);
+    const forecastDemand = Math.round(baseDemand * mult);
+    const avail = availableQty(p);
+    const target = forecastDemand + Number(p.safety || 0);
+    const suggestedQty = Math.max(0, target - avail);
+    const recType = suggestedQty === 0 ? "無需補貨" : (Number(p.stdCost || 0) >= 400 ? "生產建議單" : "採購建議單");
+    return {
+      code: p.code, name: p.name, forecastDemand, avail, suggestedQty, recType,
+      basis: `倍率 ${mult.toFixed(2)}x（含安存 ${money(p.safety)}）`
+    };
+  });
+
+  document.getElementById("forecastTable").innerHTML = latestForecastRows.map(r => `
+    <tr class="${r.suggestedQty > 0 ? "low" : ""}">
+      <td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="num">${money(r.forecastDemand)}</td>
+      <td class="num">${money(r.avail)}</td><td class="num"><b>${money(r.suggestedQty)}</b></td>
+      <td>${esc(r.recType)}</td><td>${esc(r.basis)}</td>
+    </tr>`).join("") || '<tr><td colspan="7">尚無產品可預測</td></tr>';
+}
+document.getElementById("btnRunForecast").onclick = () => {
+  computeForecast();
+  showMsg("forecastMsg", "已完成需求預測與補貨試算", "ok");
+};
+document.getElementById("btnSaveSuggestions").onclick = async () => {
+  const actionable = latestForecastRows.filter(r => r.suggestedQty > 0);
+  if (!actionable.length) return showMsg("forecastMsg", "目前沒有需要補貨的品項", "ok");
+  try {
+    const stamp = Date.now();
+    for (const r of actionable) {
+      const id = `MRP-${r.code}-${stamp}`;
+      await setData("replenishment_suggestions", id, {
+        docNo: id, code: r.code, name: r.name, recType: r.recType,
+        suggestedQty: r.suggestedQty, status: "待審核", createdAt: serverTimestamp()
+      });
+    }
+    showMsg("forecastMsg", `已寫入 ${actionable.length} 筆採購／生產建議單`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("forecastMsg", errorText(err), "err");
+  }
+};
+function renderSuggestions() {
+  document.getElementById("suggestionTable").innerHTML = suggestions.slice().reverse().map(s => `
+    <tr>
+      <td>${esc(s.docNo || s.id)}</td><td>${esc(s.code)}</td><td>${esc(s.recType)}</td>
+      <td class="num">${money(s.suggestedQty)}</td><td>${esc(s.status || "待審核")}</td>
+      <td>${s.status !== "已核准" ? `<button class="small" data-approve-mrp="${esc(s.id)}">核准</button>` : ""}</td>
+    </tr>`).join("") || '<tr><td colspan="6">尚無建議單</td></tr>';
+  document.querySelectorAll("[data-approve-mrp]").forEach(btn => {
+    btn.onclick = async () => {
+      await updateDoc(doc(db, "replenishment_suggestions", btn.dataset.approveMrp), { status: "已核准" });
+      refreshAll();
+    };
+  });
+}
+
+// ---------------- 2. 異常偵測與風險預警 ----------------
+function scanRisks() {
+  const marginDropTh = Number(document.getElementById("thMarginDrop")?.value || 8);
+  const slowDaysTh = Number(document.getElementById("thSlowDays")?.value || 45);
+  const ownerSales = document.getElementById("ownerSales")?.value.trim() || "業務部主管";
+  const ownerSupply = document.getElementById("ownerSupply")?.value.trim() || "生管課長";
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const found = [];
+
+  for (const o of orders) {
+    if (o.status === "已取消") continue;
+    const p = products.find(x => x.code === o.productCode);
+    const stdCost = Number(p?.stdCost || 0);
+    const stdPrice = Number(p?.price || 0);
+    const stdMargin = stdPrice > 0 ? ((stdPrice - stdCost) / stdPrice) * 100 : 30;
+    const actualMargin = Number(o.price || 0) > 0 ? ((Number(o.price) - stdCost) / Number(o.price)) * 100 : 0;
+    if (stdMargin - actualMargin >= marginDropTh) {
+      found.push({
+        type: "毛利率波動", level: "高", target: o.orderNo,
+        desc: `實際毛利 ${actualMargin.toFixed(1)}% 低於標準 ${stdMargin.toFixed(1)}%`,
+        owner: ownerSales
+      });
+    }
+    if (o.status === "已接單" && o.dueDate && o.dueDate < todayStr) {
+      found.push({
+        type: "交期延遲／AR逾期風險", level: "高", target: `${o.orderNo} (${o.customerName})`,
+        desc: `預計交期 ${o.dueDate} 已逾期，金額 ${money(o.amount)} 元`,
+        owner: ownerSales
+      });
+    }
+  }
+  for (const p of products) {
+    const shippedCount = orders.filter(o => o.productCode === p.code && o.status === "已出貨").length;
+    if (Number(p.stock || 0) >= Number(p.safety || 0) * 2 && shippedCount === 0 && slowDaysTh >= 30) {
+      found.push({
+        type: "呆滯庫存上升", level: "中", target: `${p.code} ${p.name}`,
+        desc: `庫存 ${money(p.stock)} 偏高且無近期出貨紀錄`,
+        owner: ownerSupply
+      });
+    }
+  }
+  latestScannedAlerts = found;
+  document.getElementById("alertScanTable").innerHTML = found.map(a => `
+    <tr class="low">
+      <td>${esc(a.type)}</td>
+      <td><span class="status ${a.level === "高" ? "st-high" : "st-med"}">${esc(a.level)}</span></td>
+      <td>${esc(a.target)}</td><td>${esc(a.desc)}</td><td>${esc(a.owner)}</td>
+    </tr>`).join("") || '<tr><td colspan="5">目前未偵測到重大異常</td></tr>';
+}
+document.getElementById("btnScanAlerts").onclick = () => {
+  scanRisks();
+  showMsg("alertMsg", `掃描完成，共偵測到 ${latestScannedAlerts.length} 項異常`, "ok");
+};
+document.getElementById("btnDispatchAlerts").onclick = async () => {
+  if (!latestScannedAlerts.length) return showMsg("alertMsg", "目前沒有可推播的警示", "err");
+  try {
+    const stamp = Date.now();
+    for (let i = 0; i < latestScannedAlerts.length; i++) {
+      const a = latestScannedAlerts[i];
+      await setData("alerts", `ALT-${stamp}-${i + 1}`, {
+        ...a, status: "已推播", timeText: new Date().toLocaleString("zh-TW"), createdAt: serverTimestamp()
+      });
+    }
+    showMsg("alertMsg", `已推播 ${latestScannedAlerts.length} 則警示給對應負責人`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("alertMsg", errorText(err), "err");
+  }
+};
+function renderDispatchedAlerts() {
+  document.getElementById("dispatchedAlertTable").innerHTML = alerts.slice().reverse().map(a => `
+    <tr>
+      <td>${esc(a.timeText || "")}</td><td>${esc(a.type)}</td><td>${esc(a.owner)}</td>
+      <td>${esc(a.target)}：${esc(a.desc)}</td><td>${esc(a.status || "已推播")}</td>
+      <td>${a.status !== "已處理" ? `<button class="small secondary" data-resolve-alert="${esc(a.id)}">標記已處理</button>` : ""}</td>
+    </tr>`).join("") || '<tr><td colspan="6">尚無推播紀錄</td></tr>';
+  document.querySelectorAll("[data-resolve-alert]").forEach(btn => {
+    btn.onclick = async () => {
+      await updateDoc(doc(db, "alerts", btn.dataset.resolveAlert), { status: "已處理" });
+      refreshAll();
+    };
+  });
+}
+
+// ---------------- 3. 自然語言查詢與 AI 助理 ----------------
+document.querySelectorAll(".chip").forEach(btn => {
+  btn.onclick = () => { document.getElementById("nlqQuestion").value = btn.dataset.q; };
+});
+function buildLocalReport(q) {
+  if (q.includes("報廢")) {
+    const worst = SAMPLE_SCRAP_LINES.slice().sort((a, b) => b.scrapRate - a.scrapRate)[0];
+    latestReportRows = SAMPLE_SCRAP_LINES.map(x => ({ 產線: x.line, 報廢率: `${x.scrapRate}%`, 不良數: x.defectQty, 備註: x.note }));
+    return `【產線報廢率摘要】上個月報廢率最高的是「${worst.line}」（${worst.scrapRate}%），建議優先檢查表面處理槽液與製程參數。`;
+  }
+  if (q.includes("毛利") || q.includes("訂單")) {
+    const lowOrders = orders.filter(o => o.status !== "已取消").map(o => {
+      const p = products.find(x => x.code === o.productCode);
+      const cost = Number(p?.stdCost || 0);
+      const price = Number(o.price || 0);
+      const stdMargin = Number(p?.price || 0) > 0 ? ((Number(p.price) - cost) / Number(p.price)) * 100 : 30;
+      const actMargin = price > 0 ? ((price - cost) / price) * 100 : 0;
+      return { 訂單號碼: o.orderNo, 客戶: o.customerName, 單價: price, 標準成本: cost, 實際毛利率: `${actMargin.toFixed(1)}%`, 標準毛利率: `${stdMargin.toFixed(1)}%` };
+    });
+    latestReportRows = lowOrders;
+    return `【訂單毛利診斷】共檢視 ${lowOrders.length} 筆有效訂單。毛利低於標準多因成交單價折讓或標準成本上升，建議核對合約折扣與最新料價。`;
+  }
+  scanRisks();
+  latestReportRows = latestScannedAlerts.map(a => ({ 類型: a.type, 等級: a.level, 對象: a.target, 負責人: a.owner, 說明: a.desc }));
+  return `【風險與補貨彙整】目前偵測到 ${latestScannedAlerts.length} 項異常、${latestForecastRows.filter(r => r.suggestedQty > 0).length} 項建議補貨品項。`;
+}
+function renderReportTable() {
+  const head = document.getElementById("nlqTableHead");
+  const body = document.getElementById("nlqTableBody");
+  if (!latestReportRows.length) { head.innerHTML = ""; body.innerHTML = ""; return; }
+  const cols = Object.keys(latestReportRows[0]);
+  head.innerHTML = cols.map(c => `<th>${esc(c)}</th>`).join("");
+  body.innerHTML = latestReportRows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join("")}</tr>`).join("");
+}
+document.getElementById("btnAskAi").onclick = async () => {
+  const q = document.getElementById("nlqQuestion").value.trim() || "營運摘要";
+  const key = document.getElementById("geminiKey").value.trim();
+  let summary = buildLocalReport(q);
+  if (key) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `你是 ERP 營運助理，請用繁體中文精簡回答：${q}\n數據：${JSON.stringify({ productsCount: products.length, ordersCount: orders.length, rows: latestReportRows.slice(0, 10) })}` }] }]
+        })
+      });
+      const data = await res.json();
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt) summary = txt;
+    } catch { /* 失敗時保留本機彙整 */ }
+  }
+  document.getElementById("nlqReport").textContent = summary;
+  renderReportTable();
+  showMsg("nlqMsg", "已生成即時報表", "ok");
+};
+document.getElementById("btnExportCsv").onclick = () => {
+  if (!latestReportRows.length) return showMsg("nlqMsg", "尚無報表資料可匯出", "err");
+  const cols = Object.keys(latestReportRows[0]);
+  const csv = "\uFEFF" + [cols.join(","), ...latestReportRows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = `erp-report-${Date.now()}.csv`;
+  a.click();
+  showMsg("nlqMsg", "已下載 CSV 報表", "ok");
+};
+</script>
+</body>
+</html>
