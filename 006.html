@@ -13,10 +13,9 @@
     2. 庫存查詢：現有庫存、已承諾量、可用量、安全庫存警示
     3. 接單：選客戶與產品，即時顯示可用量，不足時提醒
     4. 訂單清單：出貨（扣庫存）、取消訂單
-    5. 個人資料：檢視／編輯個人資料、寄送密碼重設信
 
   Firestore 集合：
-    users      使用者與角色（起始範本建立，擴充個人資料欄位）
+    users      使用者與角色（起始範本建立）
     products   產品主檔，文件編號 = 料號，含 stock 現有庫存
     customers  客戶主檔，文件編號 = 客戶編號
     orders     銷售訂單，文件編號 = 訂單號碼
@@ -55,9 +54,6 @@
     width: 100%; padding: 8px 10px; font-size: 16px;
     border: 1px solid #C9C4B6; border-radius: 8px; background: #fff;
   }
-  input[readonly] {
-    background: #F1EFEA; color: #525866; cursor: not-allowed;
-  }
   button {
     padding: 8px 16px; font-size: 16px; border: none; border-radius: 8px;
     background: var(--teal); color: #fff; cursor: pointer; margin-top: 12px;
@@ -68,7 +64,6 @@
   button:disabled { opacity: .45; cursor: not-allowed; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; }
   .row > div { flex: 1; min-width: 160px; }
-  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; }
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -108,7 +103,6 @@
   <button data-tab="tabStock" class="active">庫存查詢</button>
   <button data-tab="tabOrder">接單</button>
   <button data-tab="tabList">訂單清單</button>
-  <button data-tab="tabProfile">個人資料</button>
 </nav>
 
 <main>
@@ -192,49 +186,6 @@
       </div>
     </div>
 
-    <!-- ========== 個人資料 ========== -->
-    <div id="tabProfile" class="tab hidden">
-      <div class="card">
-        <h2>個人資料</h2>
-        <p style="margin:0 0 12px">檢視與更新你的帳號基本資訊。電子郵件與系統角色由系統管理。</p>
-        <div class="row">
-          <div>
-            <label for="pEmail">電子郵件</label>
-            <input id="pEmail" type="email" readonly>
-          </div>
-          <div>
-            <label for="pRole">角色權限</label>
-            <input id="pRole" type="text" readonly>
-          </div>
-        </div>
-        <div class="row">
-          <div>
-            <label for="pName">姓名</label>
-            <input id="pName" type="text" placeholder="請輸入姓名">
-          </div>
-          <div>
-            <label for="pDept">部門／職稱</label>
-            <input id="pDept" type="text" placeholder="例如：業務部／接單專員">
-          </div>
-        </div>
-        <div class="row">
-          <div>
-            <label for="pPhone">聯絡電話</label>
-            <input id="pPhone" type="tel" placeholder="例如：0912-345-678">
-          </div>
-          <div>
-            <label for="pNote">備註</label>
-            <input id="pNote" type="text" placeholder="選填，例如：負責中區客戶">
-          </div>
-        </div>
-        <div class="btn-group">
-          <button id="btnSaveProfile">儲存個人資料</button>
-          <button id="btnResetPassword" type="button" class="secondary">寄送密碼重設信</button>
-        </div>
-        <div id="profileMsg" class="msg"></div>
-      </div>
-    </div>
-
   </section>
 </main>
 
@@ -242,7 +193,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, onAuthStateChanged, sendPasswordResetEmail
+  signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs,
@@ -357,11 +308,10 @@ document.getElementById("btnAuth").onclick = async () => {
       const name = document.getElementById("regName").value.trim() || email;
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await setDoc(doc(db, "users", cred.user.uid), {
-        name, email, role: "一般使用者", dept: "", phone: "", note: "", createdAt: serverTimestamp()
+        name, email, role: "一般使用者", createdAt: serverTimestamp()
       });
-      currentProfile = { name, email, role: "一般使用者", dept: "", phone: "", note: "" };
+      currentProfile = { name, email, role: "一般使用者" };
       showUser();
-      renderProfile();
     } else {
       await signInWithEmailAndPassword(auth, email, password);
     }
@@ -384,12 +334,11 @@ onAuthStateChanged(auth, async (user) => {
   }
   try {
     currentProfile = await getData("users", user.uid) || currentProfile
-      || { name: user.email, email: user.email, role: "一般使用者", dept: "", phone: "", note: "" };
+      || { name: user.email, email: user.email, role: "一般使用者" };
   } catch (err) {
-    currentProfile = { name: user.email, email: user.email, role: "一般使用者", dept: "", phone: "", note: "" };
+    currentProfile = { name: user.email, email: user.email, role: "一般使用者" };
   }
   showUser();
-  renderProfile();
   refreshAll();
 });
 function showUser() {
@@ -397,63 +346,6 @@ function showUser() {
   document.getElementById("userInfo").innerHTML =
     esc(currentProfile.name) + ' <span class="badge">' + esc(currentProfile.role) + "</span>";
 }
-
-// ---------------- 個人資料 ----------------
-function renderProfile() {
-  if (!currentUser) return;
-  const p = currentProfile || {};
-  document.getElementById("pEmail").value = p.email || currentUser.email || "";
-  document.getElementById("pRole").value = p.role || "一般使用者";
-  document.getElementById("pName").value = p.name || "";
-  document.getElementById("pDept").value = p.dept || "";
-  document.getElementById("pPhone").value = p.phone || "";
-  document.getElementById("pNote").value = p.note || "";
-}
-
-document.getElementById("btnSaveProfile").onclick = async () => {
-  if (!currentUser) return;
-  const name = document.getElementById("pName").value.trim();
-  const dept = document.getElementById("pDept").value.trim();
-  const phone = document.getElementById("pPhone").value.trim();
-  const note = document.getElementById("pNote").value.trim();
-  if (!name) return showMsg("profileMsg", "請輸入姓名", "err");
-
-  try {
-    await setData("users", currentUser.uid, {
-      name,
-      email: currentUser.email,
-      role: currentProfile?.role || "一般使用者",
-      dept,
-      phone,
-      note
-    });
-    currentProfile = {
-      ...(currentProfile || {}),
-      name,
-      email: currentUser.email,
-      role: currentProfile?.role || "一般使用者",
-      dept,
-      phone,
-      note
-    };
-    showUser();
-    renderProfile();
-    showMsg("profileMsg", "個人資料已儲存", "ok");
-  } catch (err) {
-    showMsg("profileMsg", errorText(err), "err");
-  }
-};
-
-document.getElementById("btnResetPassword").onclick = async () => {
-  if (!currentUser?.email) return;
-  if (!confirm(`確定要寄送密碼重設信至 ${currentUser.email} 嗎？`)) return;
-  try {
-    await sendPasswordResetEmail(auth, currentUser.email);
-    showMsg("profileMsg", `已寄出密碼重設信至 ${currentUser.email}，請查收信件`, "ok");
-  } catch (err) {
-    showMsg("profileMsg", errorText(err), "err");
-  }
-};
 
 // ---------------- 分頁切換 ----------------
 document.querySelectorAll("#nav button").forEach(btn => {
@@ -487,7 +379,6 @@ async function refreshAll() {
   renderStock();
   renderOrderForm();
   renderOrders();
-  renderProfile();
 }
 
 // ---------------- 庫存查詢 ----------------
