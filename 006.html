@@ -26,7 +26,7 @@
     margin: 0; border-radius: 8px 8px 0 0; background: transparent; color: #C9D3E3;
   }
   nav button.active { background: var(--light); color: var(--dark); font-weight: 700; }
-  main { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+  main { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 20px 24px; margin-bottom: 20px;
@@ -109,11 +109,7 @@
   <button data-tab="tabOrder">接單</button>
   <button data-tab="tabList">訂單清單</button>
   <button data-tab="tabProducts">產品主檔</button>
-  <button data-tab="tabCustomers">客戶與額度</button>
-  <button data-tab="tabInventoryLogs">庫存異動</button>
-  <button data-tab="tabDataIo">CSV 匯入匯出</button>
   <button data-tab="tabAiHub">智慧助理與預警</button>
-  <button data-tab="tabAudit">稽核紀錄</button>
   <button data-tab="tabProfile">個人資料</button>
 </nav>
 
@@ -176,7 +172,6 @@
           <div><label for="oDue">預計交期</label><input id="oDue" type="date"></div>
         </div>
         <div id="availBox" class="avail">請選擇產品</div>
-        <div id="creditBox" class="avail">請選擇客戶</div>
         <button id="btnCreateOrder">建立訂單</button>
         <div id="orderMsg" class="msg"></div>
       </div>
@@ -233,104 +228,6 @@
       </div>
     </div>
 
-    <!-- ========== 客戶主檔與信用額度控管 ========== -->
-    <div id="tabCustomers" class="tab hidden">
-      <div class="card">
-        <h2 id="custFormTitle">新增／編輯客戶主檔</h2>
-        <div class="row">
-          <div><label for="cmCode">客戶編號 *</label><input id="cmCode" type="text" placeholder="例如：C006"></div>
-          <div><label for="cmName">客戶名稱 *</label><input id="cmName" type="text" placeholder="例如：捷安特經銷商"></div>
-          <div><label for="cmRegion">區域</label><input id="cmRegion" type="text" placeholder="例如：台中"></div>
-        </div>
-        <div class="row">
-          <div><label for="cmTerms">付款條件</label><input id="cmTerms" type="text" placeholder="例如：月結 30 天"></div>
-          <div><label for="cmCredit">信用額度 *</label><input id="cmCredit" type="number" min="0" step="1000" value="100000"></div>
-        </div>
-        <div class="btn-group">
-          <button id="btnSaveCustomer">儲存客戶</button>
-          <button id="btnCancelCustomerEdit" type="button" class="secondary hidden">取消編輯</button>
-        </div>
-        <div id="custMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <h2>客戶信用額度總覽</h2>
-        <div class="table-wrap"><table>
-          <thead>
-            <tr><th>編號</th><th>客戶名稱</th><th>區域</th><th>付款條件</th>
-              <th class="num">信用額度</th><th class="num">已用額度</th><th class="num">剩餘額度</th><th>狀態</th><th>操作</th></tr>
-          </thead>
-          <tbody id="customerTable"></tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <!-- ========== 庫存異動紀錄（入庫／盤點／出貨追查） ========== -->
-    <div id="tabInventoryLogs" class="tab hidden">
-      <div class="card">
-        <h2>庫存異動作業（入庫／盤點調整）</h2>
-        <div class="row">
-          <div><label for="invProduct">產品</label><select id="invProduct"></select></div>
-          <div>
-            <label for="invType">異動類型</label>
-            <select id="invType">
-              <option value="入庫">入庫（+數量）</option>
-              <option value="盤點調整">盤點調整（直接設為盤點數量）</option>
-            </select>
-          </div>
-          <div><label for="invQty">數量 *</label><input id="invQty" type="number" min="0" step="1" value="20"></div>
-          <div><label for="invNote">來源／備註</label><input id="invNote" type="text" placeholder="例如：採購驗收、Q4 盤點"></div>
-        </div>
-        <button id="btnApplyInventory">執行庫存異動</button>
-        <div id="invMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <h2>庫存異動明細</h2>
-        <div class="table-wrap"><table>
-          <thead>
-            <tr><th>時間</th><th>料號</th><th>類型</th><th class="num">變動量</th>
-              <th class="num">異動後庫存</th><th>來源／備註</th><th>操作人</th></tr>
-          </thead>
-          <tbody id="inventoryLogTable"></tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <!-- ========== CSV 批次匯入／匯出 ========== -->
-    <div id="tabDataIo" class="tab hidden">
-      <div class="card">
-        <h2>批次匯出（CSV）</h2>
-        <p style="margin:0 0 8px">一鍵下載目前資料庫中的產品主檔或銷售訂單（UTF-8 BOM，Excel 可直接開啟）。</p>
-        <div class="btn-group">
-          <button id="btnExportProductsCsv">匯出產品主檔 CSV</button>
-          <button id="btnExportOrdersCsv" class="secondary">匯出訂單清單 CSV</button>
-        </div>
-        <div id="ioExportMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <h2>批次匯入（CSV）</h2>
-        <div class="row">
-          <div>
-            <label for="ioTarget">匯入目標</label>
-            <select id="ioTarget">
-              <option value="products">產品主檔（欄位：code,name,unit,price,stdCost,stock,safety）</option>
-              <option value="orders">銷售訂單（欄位：orderNo,customerCode,customerName,productCode,productName,qty,price,dueDate,status）</option>
-            </select>
-          </div>
-          <div>
-            <label for="ioFile">選擇 CSV 檔案</label>
-            <input id="ioFile" type="file" accept=".csv,text/csv">
-          </div>
-        </div>
-        <label for="ioCsvText">或直接貼上 CSV 內容（含標題列）</label>
-        <textarea id="ioCsvText" rows="5" placeholder="code,name,unit,price,stdCost,stock,safety&#10;FG-004,碳纖維把手,支,1200,750,30,10"></textarea>
-        <button id="btnImportCsv">執行批次匯入</button>
-        <div id="ioImportMsg" class="msg"></div>
-      </div>
-    </div>
-
     <!-- ========== 智慧助理與預警（同頁三模組切換，不開新頁） ========== -->
     <div id="tabAiHub" class="tab hidden">
       <div class="card">
@@ -341,6 +238,7 @@
           <button data-sub="subNlq" class="secondary">3. 自然語言查詢與 AI 助理</button>
         </div>
 
+        <!-- 1. 智慧需求預測與自動補貨 -->
         <div id="subForecast" class="ai-sub">
           <p style="margin:0 0 8px">結合歷史銷量、季節性、促銷檔期與外部變數（天氣、市場趨勢）計算預測需求，並自動產生採購或生產建議單。</p>
           <div class="row">
@@ -384,6 +282,7 @@
           </table></div>
         </div>
 
+        <!-- 2. 異常偵測與風險預警 -->
         <div id="subAlerts" class="ai-sub hidden">
           <p style="margin:0 0 8px">自動比對毛利率波動、交期延遲、呆滯庫存上升與應收帳款逾期風險，並可推播警示給對應負責人。</p>
           <div class="row">
@@ -409,6 +308,7 @@
           </table></div>
         </div>
 
+        <!-- 3. 自然語言查詢與 AI 助理 -->
         <div id="subNlq" class="ai-sub hidden">
           <p style="margin:0 0 8px">直接用口語查詢營運現況並產生報表（可選填 Gemini API Key 啟用 LLM 語意解析；未填寫則自動使用本機即時彙整）。</p>
           <div class="row">
@@ -431,18 +331,6 @@
             <tbody id="nlqTableBody"></tbody>
           </table></div>
         </div>
-      </div>
-    </div>
-
-    <!-- ========== 操作稽核紀錄（Audit Log） ========== -->
-    <div id="tabAudit" class="tab hidden">
-      <div class="card">
-        <h2>操作稽核紀錄</h2>
-        <p style="margin:0 0 8px">自動記錄關鍵主檔變更、核准建議單、警示推播與 CSV 批次匯入。</p>
-        <div class="table-wrap"><table>
-          <thead><tr><th>時間</th><th>操作人</th><th>動作</th><th>對象</th><th>明細</th></tr></thead>
-          <tbody id="auditTable"></tbody>
-        </table></div>
       </div>
     </div>
 
@@ -498,6 +386,7 @@ if (firebaseConfig.apiKey.startsWith("請貼上")) {
   document.getElementById("configWarning").classList.remove("hidden");
 }
 
+// 自行車零件廠 ERP 入口網址（可依部署路徑調整，或用 ?erpUrl= 覆寫）
 const ERP_HOME_URL = new URLSearchParams(location.search).get("erpUrl") || "./index.html";
 
 const app = initializeApp(firebaseConfig);
@@ -542,18 +431,6 @@ async function getData(collectionName, id) {
 }
 async function deleteData(collectionName, id) {
   return deleteDoc(doc(db, collectionName, id));
-}
-async function writeAudit(action, target, detail) {
-  if (!currentUser) return;
-  const id = `AUD-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  try {
-    await setDoc(doc(db, "audit_logs", id), {
-      timeText: new Date().toLocaleString("zh-TW"),
-      actor: currentUser.email,
-      action, target, detail,
-      createdAt: serverTimestamp()
-    });
-  } catch { /* 稽核寫入失敗不阻斷主流程 */ }
 }
 function showMsg(elementId, text, type) {
   const el = document.getElementById(elementId);
@@ -717,7 +594,7 @@ document.querySelectorAll("#aiSubNav button").forEach(btn => {
 });
 
 // ---------------- 資料快取與計算 ----------------
-let products = [], customers = [], orders = [], suggestions = [], alerts = [], inventoryLogs = [], auditLogs = [];
+let products = [], customers = [], orders = [], suggestions = [], alerts = [];
 let latestForecastRows = [], latestScannedAlerts = [], latestReportRows = [];
 
 function committedQty(productCode, excludeOrderId) {
@@ -726,11 +603,6 @@ function committedQty(productCode, excludeOrderId) {
     .reduce((sum, o) => sum + Number(o.qty || 0), 0);
 }
 function availableQty(p) { return Number(p.stock || 0) - committedQty(p.code); }
-function customerUsedCredit(customerCode) {
-  return orders
-    .filter(o => o.customerCode === customerCode && o.status !== "已取消")
-    .reduce((sum, o) => sum + Number(o.amount || 0), 0);
-}
 
 async function refreshAll() {
   try {
@@ -740,8 +612,6 @@ async function refreshAll() {
     products = pRes; customers = cRes; orders = oRes;
     try { suggestions = await listData("replenishment_suggestions", "createdAt"); } catch { suggestions = []; }
     try { alerts = await listData("alerts", "createdAt"); } catch { alerts = []; }
-    try { inventoryLogs = await listData("inventory_logs", "createdAt"); } catch { inventoryLogs = []; }
-    try { auditLogs = await listData("audit_logs", "createdAt"); } catch { auditLogs = []; }
   } catch (err) {
     showMsg("stockMsg", errorText(err), "err");
     return;
@@ -750,10 +620,6 @@ async function refreshAll() {
   renderOrderForm();
   renderOrders();
   renderProductMaster();
-  renderCustomers();
-  renderInventoryForm();
-  renderInventoryLogs();
-  renderAuditLogs();
   renderProfile();
   computeForecast();
   renderSuggestions();
@@ -820,11 +686,9 @@ document.getElementById("btnSaveProduct").onclick = async () => {
         return showMsg("prodFormMsg", `料號「${code}」已存在！`, "err");
       }
       await setData("products", code, { code, name, unit, stdCost, safety, price: 0, stock: 0, createdBy: currentUser.email, createdAt: serverTimestamp() });
-      await writeAudit("新增產品", code, `${name}（成本 ${stdCost}、安存 ${safety}）`);
       showMsg("prodFormMsg", `已新增產品主檔：${code} ${name}`, "ok");
     } else {
       await setData("products", editingProductCode, { code: editingProductCode, name, unit, stdCost, safety });
-      await writeAudit("修改產品", editingProductCode, `${name}（成本 ${stdCost}、安存 ${safety}）`);
       showMsg("prodFormMsg", `已更新產品主檔：${editingProductCode} ${name}`, "ok");
     }
     resetProductForm();
@@ -842,7 +706,6 @@ async function removeProduct(code) {
   if (!confirm(`確定要刪除產品主檔「${code} ${p.name}」嗎？`)) return;
   try {
     await deleteData("products", code);
-    await writeAudit("刪除產品", code, p.name);
     if (editingProductCode === code) resetProductForm();
     showMsg("prodListMsg", `已刪除產品主檔：${code} ${p.name}`, "ok");
     await refreshAll();
@@ -850,69 +713,6 @@ async function removeProduct(code) {
     showMsg("prodListMsg", errorText(err), "err");
   }
 }
-
-// ---------------- 客戶主檔與信用額度 ----------------
-let editingCustomerCode = null;
-function resetCustomerForm() {
-  editingCustomerCode = null;
-  document.getElementById("custFormTitle").textContent = "新增／編輯客戶主檔";
-  const el = document.getElementById("cmCode");
-  el.value = ""; el.readOnly = false;
-  document.getElementById("cmName").value = "";
-  document.getElementById("cmRegion").value = "";
-  document.getElementById("cmTerms").value = "";
-  document.getElementById("cmCredit").value = "100000";
-  document.getElementById("btnCancelCustomerEdit").classList.add("hidden");
-}
-function renderCustomers() {
-  document.getElementById("customerTable").innerHTML = customers.map(c => {
-    const limit = Number(c.creditLimit || 0);
-    const used = customerUsedCredit(c.code);
-    const rem = limit - used;
-    const over = rem < 0;
-    return `<tr class="${over ? "low" : ""}">
-      <td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${esc(c.region || "")}</td><td>${esc(c.terms || "")}</td>
-      <td class="num">${money(limit)}</td><td class="num">${money(used)}</td><td class="num"><b>${money(rem)}</b></td>
-      <td><span class="status ${over ? "st-high" : "st-shipped"}">${over ? "超額警示" : "正常"}</span></td>
-      <td><button class="small secondary" data-edit-cust="${esc(c.code)}">編輯</button></td>
-    </tr>`;
-  }).join("") || '<tr><td colspan="9">尚無客戶資料</td></tr>';
-  document.querySelectorAll("[data-edit-cust]").forEach(btn => {
-    btn.onclick = () => {
-      const c = customers.find(x => x.code === btn.dataset.editCust);
-      if (!c) return;
-      editingCustomerCode = c.code;
-      document.getElementById("custFormTitle").textContent = `編輯客戶（${c.code}）`;
-      const el = document.getElementById("cmCode");
-      el.value = c.code; el.readOnly = true;
-      document.getElementById("cmName").value = c.name || "";
-      document.getElementById("cmRegion").value = c.region || "";
-      document.getElementById("cmTerms").value = c.terms || "";
-      document.getElementById("cmCredit").value = c.creditLimit ?? 0;
-      document.getElementById("btnCancelCustomerEdit").classList.remove("hidden");
-    };
-  });
-}
-document.getElementById("btnCancelCustomerEdit").onclick = resetCustomerForm;
-document.getElementById("btnSaveCustomer").onclick = async () => {
-  const code = document.getElementById("cmCode").value.trim().toUpperCase();
-  const name = document.getElementById("cmName").value.trim();
-  const region = document.getElementById("cmRegion").value.trim();
-  const terms = document.getElementById("cmTerms").value.trim();
-  const creditLimit = Number(document.getElementById("cmCredit").value);
-  if (!code || !name || Number.isNaN(creditLimit) || creditLimit < 0) {
-    return showMsg("custMsg", "請完整填寫客戶編號、名稱與有效信用額度", "err");
-  }
-  try {
-    await setData("customers", code, { code, name, region, terms, creditLimit });
-    await writeAudit(editingCustomerCode ? "修改客戶" : "新增客戶", code, `${name}（額度 ${creditLimit}）`);
-    resetCustomerForm();
-    showMsg("custMsg", `已儲存客戶主檔：${code} ${name}`, "ok");
-    await refreshAll();
-  } catch (err) {
-    showMsg("custMsg", errorText(err), "err");
-  }
-};
 
 // ---------------- 庫存查詢 ----------------
 function renderStock() {
@@ -938,7 +738,6 @@ document.getElementById("btnSeed").onclick = async () => {
   try {
     for (const p of SAMPLE_PRODUCTS) await setData("products", p.code, p);
     for (const c of SAMPLE_CUSTOMERS) await setData("customers", c.code, c);
-    await writeAudit("載入範例資料", "products/customers", "3 項產品、5 家客戶");
     showMsg("seedMsg", "已載入 3 項產品、5 家客戶", "ok");
     refreshAll();
   } catch (err) {
@@ -946,54 +745,7 @@ document.getElementById("btnSeed").onclick = async () => {
   }
 };
 
-// ---------------- 庫存異動紀錄 ----------------
-function renderInventoryForm() {
-  const sel = document.getElementById("invProduct");
-  const keep = sel.value;
-  sel.innerHTML = '<option value="">請選擇產品</option>' + products.map(p =>
-    `<option value="${esc(p.code)}">${esc(p.code)} ${esc(p.name)}（現有 ${money(p.stock)}）</option>`).join("");
-  sel.value = keep;
-}
-document.getElementById("btnApplyInventory").onclick = async () => {
-  const code = document.getElementById("invProduct").value;
-  const type = document.getElementById("invType").value;
-  const qty = Number(document.getElementById("invQty").value);
-  const note = document.getElementById("invNote").value.trim() || type;
-  if (!code || !Number.isInteger(qty) || qty < 0) return showMsg("invMsg", "請選擇產品並輸入非負整數", "err");
-  try {
-    let delta = 0, newStock = 0;
-    await runTransaction(db, async (tx) => {
-      const ref = doc(db, "products", code);
-      const snap = await tx.get(ref);
-      if (!snap.exists()) throw new Error("找不到產品主檔");
-      const cur = Number(snap.data().stock || 0);
-      newStock = type === "入庫" ? cur + qty : qty;
-      delta = newStock - cur;
-      tx.update(ref, { stock: newStock, updatedBy: currentUser.email, updatedAt: serverTimestamp() });
-    });
-    const logId = `INV-${Date.now()}-${code}`;
-    await setDoc(doc(db, "inventory_logs", logId), {
-      timeText: new Date().toLocaleString("zh-TW"),
-      code, type, delta, afterStock: newStock, note,
-      actor: currentUser.email, createdAt: serverTimestamp()
-    });
-    await writeAudit("庫存異動", code, `${type}，變動 ${delta >= 0 ? "+" : ""}${delta}，現有 ${newStock}`);
-    showMsg("invMsg", `已完成 ${code} ${type}，最新庫存 ${money(newStock)}`, "ok");
-    await refreshAll();
-  } catch (err) {
-    showMsg("invMsg", err.message || errorText(err), "err");
-  }
-};
-function renderInventoryLogs() {
-  document.getElementById("inventoryLogTable").innerHTML = inventoryLogs.slice().reverse().map(l => `
-    <tr>
-      <td>${esc(l.timeText || "")}</td><td>${esc(l.code)}</td><td>${esc(l.type)}</td>
-      <td class="num">${Number(l.delta) >= 0 ? "+" : ""}${money(l.delta)}</td>
-      <td class="num">${money(l.afterStock)}</td><td>${esc(l.note || "")}</td><td>${esc(l.actor || "")}</td>
-    </tr>`).join("") || '<tr><td colspan="7">尚無庫存異動紀錄</td></tr>';
-}
-
-// ---------------- 接單（含信用額度控管） ----------------
+// ---------------- 接單 ----------------
 function renderOrderForm() {
   const cSel = document.getElementById("oCustomer");
   const pSel = document.getElementById("oProduct");
@@ -1002,7 +754,6 @@ function renderOrderForm() {
   pSel.innerHTML = '<option value="">請選擇</option>' + products.map(p => `<option value="${esc(p.code)}">${esc(p.code)} ${esc(p.name)}</option>`).join("");
   cSel.value = keepC; pSel.value = keepP;
   updateAvail();
-  updateCreditBox();
 }
 function updateAvail() {
   const box = document.getElementById("availBox");
@@ -1015,31 +766,12 @@ function updateAvail() {
   box.textContent = `現有庫存 ${money(p.stock)}，已承諾 ${money(committedQty(p.code))}，可用量 ${money(avail)}。`
     + (after < 0 ? `接下這張訂單後會短缺 ${money(-after)} ${p.unit || ""}，需安排生產。` : `接單後剩餘可用量 ${money(after)}。`);
 }
-function updateCreditBox() {
-  const box = document.getElementById("creditBox");
-  const c = customers.find(x => x.code === document.getElementById("oCustomer").value);
-  if (!c) { box.className = "avail"; box.textContent = "請選擇客戶"; return; }
-  const qty = Number(document.getElementById("oQty").value || 0);
-  const price = Number(document.getElementById("oPrice").value || 0);
-  const amount = qty * price;
-  const limit = Number(c.creditLimit || 0);
-  const used = customerUsedCredit(c.code);
-  const afterUsed = used + amount;
-  const over = afterUsed > limit;
-  box.className = "avail" + (over ? " short" : "");
-  box.textContent = `信用額度 ${money(limit)}，已用 ${money(used)}，本單 ${money(amount)} → 累計 ${money(afterUsed)}`
-    + (over ? `（超出額度 ${money(afterUsed - limit)} 元！）` : `（剩餘 ${money(limit - afterUsed)} 元）`);
-}
-document.getElementById("oCustomer").onchange = updateCreditBox;
 document.getElementById("oProduct").onchange = () => {
   const p = products.find(x => x.code === document.getElementById("oProduct").value);
   if (p) document.getElementById("oPrice").value = p.price;
   updateAvail();
-  updateCreditBox();
 };
-document.getElementById("oQty").oninput = () => { updateAvail(); updateCreditBox(); };
-document.getElementById("oPrice").oninput = updateCreditBox;
-
+document.getElementById("oQty").oninput = updateAvail;
 function nextOrderNo() {
   const d = new Date();
   const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
@@ -1056,21 +788,16 @@ document.getElementById("btnCreateOrder").onclick = async () => {
   if (!c || !p || !Number.isInteger(qty) || qty <= 0 || !(price >= 0) || !due) {
     return showMsg("orderMsg", "請完整填寫客戶、產品、數量、單價與交期", "err");
   }
-  const amount = qty * price;
-  const overCredit = customerUsedCredit(c.code) + amount - Number(c.creditLimit || 0);
-  if (overCredit > 0 && !confirm(`客戶 ${c.name} 將超出信用額度 ${money(overCredit)} 元，仍要接單嗎？`)) return;
   const short = qty - availableQty(p);
   if (short > 0 && !confirm(`可用量不足，會短缺 ${short}。仍要接單嗎？`)) return;
-
   const orderNo = nextOrderNo();
   try {
     await setData("orders", orderNo, {
       orderNo, customerCode: c.code, customerName: c.name,
-      productCode: p.code, productName: p.name, qty, price, amount,
+      productCode: p.code, productName: p.name, qty, price, amount: qty * price,
       dueDate: due, status: "已接單", createdBy: currentUser.email, createdAt: serverTimestamp()
     });
-    await writeAudit("建立訂單", orderNo, `${c.name} / ${p.code} x ${qty}（${amount} 元）`);
-    showMsg("orderMsg", `已建立訂單 ${orderNo}，金額 ${money(amount)} 元`, "ok");
+    showMsg("orderMsg", `已建立訂單 ${orderNo}，金額 ${money(qty * price)} 元`, "ok");
     await refreshAll();
   } catch (err) {
     showMsg("orderMsg", errorText(err), "err");
@@ -1100,7 +827,6 @@ async function shipOrder(orderId) {
   if (!order || order.status !== "已接單") return;
   if (!confirm(`確定要為訂單 ${order.orderNo} 出貨並扣減庫存嗎？`)) return;
   try {
-    let afterStock = 0;
     await runTransaction(db, async (tx) => {
       const orderRef = doc(db, "orders", orderId);
       const prodRef = doc(db, "products", order.productCode);
@@ -1110,16 +836,9 @@ async function shipOrder(orderId) {
       const stock = Number(pSnap.data().stock || 0);
       const qty = Number(oSnap.data().qty || 0);
       if (stock < qty) throw new Error(`現有庫存不足（現有 ${stock}，需扣 ${qty}）`);
-      afterStock = stock - qty;
-      tx.update(prodRef, { stock: afterStock, updatedBy: currentUser.email, updatedAt: serverTimestamp() });
+      tx.update(prodRef, { stock: stock - qty, updatedBy: currentUser.email, updatedAt: serverTimestamp() });
       tx.update(orderRef, { status: "已出貨", shippedBy: currentUser.email, shippedAt: serverTimestamp(), updatedBy: currentUser.email, updatedAt: serverTimestamp() });
     });
-    await setDoc(doc(db, "inventory_logs", `INV-SHP-${order.orderNo}-${Date.now()}`), {
-      timeText: new Date().toLocaleString("zh-TW"),
-      code: order.productCode, type: "出貨扣帳", delta: -Number(order.qty || 0),
-      afterStock, note: `訂單 ${order.orderNo} 出貨`, actor: currentUser.email, createdAt: serverTimestamp()
-    });
-    await writeAudit("訂單出貨", order.orderNo, `扣減 ${order.productCode} ${order.qty}`);
     showMsg("listMsg", `訂單 ${order.orderNo} 已出貨並扣減庫存`, "ok");
     await refreshAll();
   } catch (err) {
@@ -1132,101 +851,12 @@ async function cancelOrder(orderId) {
   if (!confirm(`確定要取消訂單 ${order.orderNo} 嗎？`)) return;
   try {
     await updateDoc(doc(db, "orders", orderId), { status: "已取消", updatedBy: currentUser.email, updatedAt: serverTimestamp() });
-    await writeAudit("取消訂單", order.orderNo, order.customerName);
     showMsg("listMsg", `訂單 ${order.orderNo} 已取消`, "ok");
     await refreshAll();
   } catch (err) {
     showMsg("listMsg", errorText(err), "err");
   }
 }
-
-// ---------------- CSV 批次匯入／匯出 ----------------
-function downloadCsv(filename, rows) {
-  if (!rows.length) return false;
-  const cols = Object.keys(rows[0]);
-  const csv = "\uFEFF" + [cols.join(","), ...rows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  a.download = filename;
-  a.click();
-  return true;
-}
-function parseCsv(text) {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (lines.length < 2) return [];
-  const splitLine = (line) => {
-    const out = []; let cur = ""; let q = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-      else if (ch === '"') q = !q;
-      else if (ch === "," && !q) { out.push(cur.trim()); cur = ""; }
-      else cur += ch;
-    }
-    out.push(cur.trim());
-    return out;
-  };
-  const headers = splitLine(lines[0]);
-  return lines.slice(1).map(l => {
-    const vals = splitLine(l);
-    const obj = {};
-    headers.forEach((h, i) => { obj[h] = vals[i] ?? ""; });
-    return obj;
-  });
-}
-document.getElementById("btnExportProductsCsv").onclick = () => {
-  const ok = downloadCsv(`products-${Date.now()}.csv`, products.map(p => ({
-    code: p.code, name: p.name, unit: p.unit || "", price: p.price ?? 0,
-    stdCost: p.stdCost ?? 0, stock: p.stock ?? 0, safety: p.safety ?? 0
-  })));
-  showMsg("ioExportMsg", ok ? "已匯出產品主檔 CSV" : "沒有產品資料可匯出", ok ? "ok" : "err");
-};
-document.getElementById("btnExportOrdersCsv").onclick = () => {
-  const ok = downloadCsv(`orders-${Date.now()}.csv`, orders.map(o => ({
-    orderNo: o.orderNo, customerCode: o.customerCode, customerName: o.customerName,
-    productCode: o.productCode, productName: o.productName, qty: o.qty, price: o.price,
-    amount: o.amount, dueDate: o.dueDate, status: o.status
-  })));
-  showMsg("ioExportMsg", ok ? "已匯出訂單清單 CSV" : "沒有訂單資料可匯出", ok ? "ok" : "err");
-};
-document.getElementById("ioFile").onchange = async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  document.getElementById("ioCsvText").value = await file.text();
-};
-document.getElementById("btnImportCsv").onclick = async () => {
-  const target = document.getElementById("ioTarget").value;
-  const rows = parseCsv(document.getElementById("ioCsvText").value);
-  if (!rows.length) return showMsg("ioImportMsg", "CSV 內容為空或缺少資料列", "err");
-  try {
-    let count = 0;
-    for (const r of rows) {
-      if (target === "products" && r.code) {
-        const code = String(r.code).trim().toUpperCase();
-        await setData("products", code, {
-          code, name: r.name || code, unit: r.unit || "個",
-          price: Number(r.price || 0), stdCost: Number(r.stdCost || 0),
-          stock: Number(r.stock || 0), safety: Number(r.safety || 0)
-        });
-        count++;
-      } else if (target === "orders" && r.orderNo) {
-        const qty = Number(r.qty || 0), price = Number(r.price || 0);
-        await setData("orders", r.orderNo, {
-          orderNo: r.orderNo, customerCode: r.customerCode || "", customerName: r.customerName || "",
-          productCode: r.productCode || "", productName: r.productName || "",
-          qty, price, amount: Number(r.amount || qty * price),
-          dueDate: r.dueDate || "", status: r.status || "已接單"
-        });
-        count++;
-      }
-    }
-    await writeAudit("CSV 匯入", target, `匯入 ${count} 筆`);
-    showMsg("ioImportMsg", `成功匯入 ${count} 筆資料`, "ok");
-    await refreshAll();
-  } catch (err) {
-    showMsg("ioImportMsg", errorText(err), "err");
-  }
-};
 
 // ---------------- 1. 智慧需求預測與自動補貨 ----------------
 function computeForecast() {
@@ -1238,13 +868,19 @@ function computeForecast() {
   const mult = season * promoFactor * weather * trend * (horizon / 30);
 
   latestForecastRows = products.map(p => {
-    const histQty = orders.filter(o => o.productCode === p.code && o.status !== "已取消").reduce((s, o) => s + Number(o.qty || 0), 0);
+    const histQty = orders
+      .filter(o => o.productCode === p.code && o.status !== "已取消")
+      .reduce((s, o) => s + Number(o.qty || 0), 0);
     const baseDemand = histQty > 0 ? histQty : Number(p.safety || 20);
     const forecastDemand = Math.round(baseDemand * mult);
     const avail = availableQty(p);
-    const suggestedQty = Math.max(0, forecastDemand + Number(p.safety || 0) - avail);
+    const target = forecastDemand + Number(p.safety || 0);
+    const suggestedQty = Math.max(0, target - avail);
     const recType = suggestedQty === 0 ? "無需補貨" : (Number(p.stdCost || 0) >= 400 ? "生產建議單" : "採購建議單");
-    return { code: p.code, name: p.name, forecastDemand, avail, suggestedQty, recType, basis: `倍率 ${mult.toFixed(2)}x（含安存 ${money(p.safety)}）` };
+    return {
+      code: p.code, name: p.name, forecastDemand, avail, suggestedQty, recType,
+      basis: `倍率 ${mult.toFixed(2)}x（含安存 ${money(p.safety)}）`
+    };
   });
 
   document.getElementById("forecastTable").innerHTML = latestForecastRows.map(r => `
@@ -1254,7 +890,10 @@ function computeForecast() {
       <td>${esc(r.recType)}</td><td>${esc(r.basis)}</td>
     </tr>`).join("") || '<tr><td colspan="7">尚無產品可預測</td></tr>';
 }
-document.getElementById("btnRunForecast").onclick = () => { computeForecast(); showMsg("forecastMsg", "已完成需求預測與補貨試算", "ok"); };
+document.getElementById("btnRunForecast").onclick = () => {
+  computeForecast();
+  showMsg("forecastMsg", "已完成需求預測與補貨試算", "ok");
+};
 document.getElementById("btnSaveSuggestions").onclick = async () => {
   const actionable = latestForecastRows.filter(r => r.suggestedQty > 0);
   if (!actionable.length) return showMsg("forecastMsg", "目前沒有需要補貨的品項", "ok");
@@ -1262,9 +901,11 @@ document.getElementById("btnSaveSuggestions").onclick = async () => {
     const stamp = Date.now();
     for (const r of actionable) {
       const id = `MRP-${r.code}-${stamp}`;
-      await setData("replenishment_suggestions", id, { docNo: id, code: r.code, name: r.name, recType: r.recType, suggestedQty: r.suggestedQty, status: "待審核", createdAt: serverTimestamp() });
+      await setData("replenishment_suggestions", id, {
+        docNo: id, code: r.code, name: r.name, recType: r.recType,
+        suggestedQty: r.suggestedQty, status: "待審核", createdAt: serverTimestamp()
+      });
     }
-    await writeAudit("產生補貨建議", "replenishment_suggestions", `${actionable.length} 筆`);
     showMsg("forecastMsg", `已寫入 ${actionable.length} 筆採購／生產建議單`, "ok");
     await refreshAll();
   } catch (err) {
@@ -1281,7 +922,6 @@ function renderSuggestions() {
   document.querySelectorAll("[data-approve-mrp]").forEach(btn => {
     btn.onclick = async () => {
       await updateDoc(doc(db, "replenishment_suggestions", btn.dataset.approveMrp), { status: "已核准" });
-      await writeAudit("核准建議單", btn.dataset.approveMrp, "已核准");
       refreshAll();
     };
   });
@@ -1299,20 +939,33 @@ function scanRisks() {
   for (const o of orders) {
     if (o.status === "已取消") continue;
     const p = products.find(x => x.code === o.productCode);
-    const stdCost = Number(p?.stdCost || 0), stdPrice = Number(p?.price || 0);
+    const stdCost = Number(p?.stdCost || 0);
+    const stdPrice = Number(p?.price || 0);
     const stdMargin = stdPrice > 0 ? ((stdPrice - stdCost) / stdPrice) * 100 : 30;
     const actualMargin = Number(o.price || 0) > 0 ? ((Number(o.price) - stdCost) / Number(o.price)) * 100 : 0;
     if (stdMargin - actualMargin >= marginDropTh) {
-      found.push({ type: "毛利率波動", level: "高", target: o.orderNo, desc: `實際毛利 ${actualMargin.toFixed(1)}% 低於標準 ${stdMargin.toFixed(1)}%`, owner: ownerSales });
+      found.push({
+        type: "毛利率波動", level: "高", target: o.orderNo,
+        desc: `實際毛利 ${actualMargin.toFixed(1)}% 低於標準 ${stdMargin.toFixed(1)}%`,
+        owner: ownerSales
+      });
     }
     if (o.status === "已接單" && o.dueDate && o.dueDate < todayStr) {
-      found.push({ type: "交期延遲／AR逾期風險", level: "高", target: `${o.orderNo} (${o.customerName})`, desc: `預計交期 ${o.dueDate} 已逾期，金額 ${money(o.amount)} 元`, owner: ownerSales });
+      found.push({
+        type: "交期延遲／AR逾期風險", level: "高", target: `${o.orderNo} (${o.customerName})`,
+        desc: `預計交期 ${o.dueDate} 已逾期，金額 ${money(o.amount)} 元`,
+        owner: ownerSales
+      });
     }
   }
   for (const p of products) {
     const shippedCount = orders.filter(o => o.productCode === p.code && o.status === "已出貨").length;
     if (Number(p.stock || 0) >= Number(p.safety || 0) * 2 && shippedCount === 0 && slowDaysTh >= 30) {
-      found.push({ type: "呆滯庫存上升", level: "中", target: `${p.code} ${p.name}`, desc: `庫存 ${money(p.stock)} 偏高且無近期出貨紀錄`, owner: ownerSupply });
+      found.push({
+        type: "呆滯庫存上升", level: "中", target: `${p.code} ${p.name}`,
+        desc: `庫存 ${money(p.stock)} 偏高且無近期出貨紀錄`,
+        owner: ownerSupply
+      });
     }
   }
   latestScannedAlerts = found;
@@ -1323,16 +976,20 @@ function scanRisks() {
       <td>${esc(a.target)}</td><td>${esc(a.desc)}</td><td>${esc(a.owner)}</td>
     </tr>`).join("") || '<tr><td colspan="5">目前未偵測到重大異常</td></tr>';
 }
-document.getElementById("btnScanAlerts").onclick = () => { scanRisks(); showMsg("alertMsg", `掃描完成，共偵測到 ${latestScannedAlerts.length} 項異常`, "ok"); };
+document.getElementById("btnScanAlerts").onclick = () => {
+  scanRisks();
+  showMsg("alertMsg", `掃描完成，共偵測到 ${latestScannedAlerts.length} 項異常`, "ok");
+};
 document.getElementById("btnDispatchAlerts").onclick = async () => {
   if (!latestScannedAlerts.length) return showMsg("alertMsg", "目前沒有可推播的警示", "err");
   try {
     const stamp = Date.now();
     for (let i = 0; i < latestScannedAlerts.length; i++) {
       const a = latestScannedAlerts[i];
-      await setData("alerts", `ALT-${stamp}-${i + 1}`, { ...a, status: "已推播", timeText: new Date().toLocaleString("zh-TW"), createdAt: serverTimestamp() });
+      await setData("alerts", `ALT-${stamp}-${i + 1}`, {
+        ...a, status: "已推播", timeText: new Date().toLocaleString("zh-TW"), createdAt: serverTimestamp()
+      });
     }
-    await writeAudit("推播警示", "alerts", `${latestScannedAlerts.length} 則`);
     showMsg("alertMsg", `已推播 ${latestScannedAlerts.length} 則警示給對應負責人`, "ok");
     await refreshAll();
   } catch (err) {
@@ -1349,7 +1006,6 @@ function renderDispatchedAlerts() {
   document.querySelectorAll("[data-resolve-alert]").forEach(btn => {
     btn.onclick = async () => {
       await updateDoc(doc(db, "alerts", btn.dataset.resolveAlert), { status: "已處理" });
-      await writeAudit("處理警示", btn.dataset.resolveAlert, "已處理");
       refreshAll();
     };
   });
@@ -1366,14 +1022,16 @@ function buildLocalReport(q) {
     return `【產線報廢率摘要】上個月報廢率最高的是「${worst.line}」（${worst.scrapRate}%），建議優先檢查表面處理槽液與製程參數。`;
   }
   if (q.includes("毛利") || q.includes("訂單")) {
-    latestReportRows = orders.filter(o => o.status !== "已取消").map(o => {
+    const lowOrders = orders.filter(o => o.status !== "已取消").map(o => {
       const p = products.find(x => x.code === o.productCode);
-      const cost = Number(p?.stdCost || 0), price = Number(o.price || 0);
+      const cost = Number(p?.stdCost || 0);
+      const price = Number(o.price || 0);
       const stdMargin = Number(p?.price || 0) > 0 ? ((Number(p.price) - cost) / Number(p.price)) * 100 : 30;
       const actMargin = price > 0 ? ((price - cost) / price) * 100 : 0;
       return { 訂單號碼: o.orderNo, 客戶: o.customerName, 單價: price, 標準成本: cost, 實際毛利率: `${actMargin.toFixed(1)}%`, 標準毛利率: `${stdMargin.toFixed(1)}%` };
     });
-    return `【訂單毛利診斷】共檢視 ${latestReportRows.length} 筆有效訂單。毛利低於標準多因成交單價折讓或標準成本上升。`;
+    latestReportRows = lowOrders;
+    return `【訂單毛利診斷】共檢視 ${lowOrders.length} 筆有效訂單。毛利低於標準多因成交單價折讓或標準成本上升，建議核對合約折扣與最新料價。`;
   }
   scanRisks();
   latestReportRows = latestScannedAlerts.map(a => ({ 類型: a.type, 等級: a.level, 對象: a.target, 負責人: a.owner, 說明: a.desc }));
@@ -1396,7 +1054,9 @@ document.getElementById("btnAskAi").onclick = async () => {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: `你是 ERP 營運助理，請用繁體中文精簡回答：${q}\n數據：${JSON.stringify(latestReportRows.slice(0, 10))}` }] }] })
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `你是 ERP 營運助理，請用繁體中文精簡回答：${q}\n數據：${JSON.stringify({ productsCount: products.length, ordersCount: orders.length, rows: latestReportRows.slice(0, 10) })}` }] }]
+        })
       });
       const data = await res.json();
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1408,18 +1068,15 @@ document.getElementById("btnAskAi").onclick = async () => {
   showMsg("nlqMsg", "已生成即時報表", "ok");
 };
 document.getElementById("btnExportCsv").onclick = () => {
-  const ok = downloadCsv(`erp-report-${Date.now()}.csv`, latestReportRows);
-  showMsg("nlqMsg", ok ? "已下載 CSV 報表" : "尚無報表資料可匯出", ok ? "ok" : "err");
+  if (!latestReportRows.length) return showMsg("nlqMsg", "尚無報表資料可匯出", "err");
+  const cols = Object.keys(latestReportRows[0]);
+  const csv = "\uFEFF" + [cols.join(","), ...latestReportRows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = `erp-report-${Date.now()}.csv`;
+  a.click();
+  showMsg("nlqMsg", "已下載 CSV 報表", "ok");
 };
-
-// ---------------- 稽核紀錄 ----------------
-function renderAuditLogs() {
-  document.getElementById("auditTable").innerHTML = auditLogs.slice().reverse().map(a => `
-    <tr>
-      <td>${esc(a.timeText || "")}</td><td>${esc(a.actor || "")}</td><td>${esc(a.action || "")}</td>
-      <td>${esc(a.target || "")}</td><td>${esc(a.detail || "")}</td>
-    </tr>`).join("") || '<tr><td colspan="5">尚無稽核紀錄</td></tr>';
-}
 </script>
 </body>
 </html>
