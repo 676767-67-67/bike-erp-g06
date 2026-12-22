@@ -3,139 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>自行車零件廠 ERP（單一主畫面・AI 智慧決策版）</title>
+<title>鐵馬精工 ERP 示範原型｜接單、庫存與 AI 智慧決策</title>
+<!--
+=====================================================================
+  鐵馬精工 ERP｜示範原型（含 AI 智慧決策與預測模組）
+  ---------------------------------------------------------------
+  功能模組：
+  1. 庫存查詢與載入個案範例資料
+  2. 接單與訂單清單（出貨扣庫存、取消訂單）
+  3. 個人資料管理
+  4. AI 智慧決策與預測模組：
+     - 智慧需求預測與自動補貨（結合季節性、促銷、天氣/市場外部變數，一鍵產生補貨/生產建議單）
+     - 異常偵測與風險預警（毛利率波動、交期延遲、呆滯庫存、信用額度/應收風險主動推播）
+     - 自然語言查詢與 AI 助理（口語提問即時彙整 ERP 數據並生成分析報表）
+=====================================================================
+-->
 <style>
   :root {
     --dark: #1F2A44; --light: #F7F5EF; --teal: #0F766E; --mint: #E3F1EE;
     --warn: #B4441A; --warnbg: #FBEBE1; --card: #FFFDF8; --line: #E2DED3;
-    --amber: #92400E; --amberbg: #FEF3C7; --blue: #1D4ED8; --bluebg: #DBEAFE;
-    --muted: #64748B;
+    --ai: #4338CA; --aibg: #EEF2FF;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--light); color: var(--dark);
     font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
-    font-size: 15px; line-height: 1.55;
+    font-size: 16px; line-height: 1.6;
   }
   header {
     background: var(--dark); color: var(--light);
-    padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   }
-  header h1 { font-size: 19px; margin: 0; flex: 1; white-space: nowrap; }
-  .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .nav-pills a {
-    color: #E2E8F0; text-decoration: none; font-size: 13px;
-    padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.1);
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  nav { display: flex; gap: 4px; background: var(--dark); padding: 0 20px; flex-wrap: wrap; }
+  nav button {
+    margin: 0; border-radius: 8px 8px 0 0; background: transparent; color: #C9D3E3;
   }
-  .nav-pills a:hover { background: var(--teal); color: #fff; }
-  main { max-width: 1180px; margin: 20px auto; padding: 0 16px 48px; }
+  nav button.active { background: var(--light); color: var(--dark); font-weight: 700; }
+  nav button.ai-tab-btn { color: #C7D2FE; }
+  nav button.ai-tab-btn.active { background: var(--light); color: var(--ai); font-weight: 700; }
+  main { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 22px; margin-bottom: 18px; scroll-margin-top: 72px;
+    padding: 20px 24px; margin-bottom: 20px;
   }
-  h2 {
-    font-size: 18px; margin: 0 0 10px; border-left: 4px solid var(--teal);
-    padding-left: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-  }
-  h3 { font-size: 15px; margin: 14px 0 6px; color: var(--dark); }
-  label { display: block; font-weight: 700; margin: 8px 0 4px; font-size: 14px; }
+  .card.ai-card { border-left: 5px solid var(--ai); }
+  h2 { font-size: 20px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  h3 { font-size: 17px; margin: 16px 0 8px; }
+  label { display: block; font-weight: 700; margin: 10px 0 4px; }
   input, select, textarea {
-    width: 100%; padding: 7px 10px; font-size: 14px; font-family: inherit;
-    border: 1px solid #C9C4B6; border-radius: 8px; background: #fff; color: var(--dark);
+    width: 100%; padding: 8px 10px; font-size: 16px;
+    border: 1px solid #C9C4B6; border-radius: 8px; background: #fff;
+    font-family: inherit;
   }
-  textarea { resize: vertical; min-height: 60px; }
+  input[readonly] {
+    background: #F1EFEA; color: #525866; cursor: not-allowed;
+  }
   button {
-    padding: 7px 14px; font-size: 14px; font-weight: 600; border: none; border-radius: 8px;
-    background: var(--teal); color: #fff; cursor: pointer; margin-top: 10px;
+    padding: 8px 16px; font-size: 16px; border: none; border-radius: 8px;
+    background: var(--teal); color: #fff; cursor: pointer; margin-top: 12px;
   }
-  button:hover { filter: brightness(0.95); }
   button.secondary { background: #fff; color: var(--teal); border: 1px solid var(--teal); }
-  button.small { padding: 4px 10px; margin: 0 4px 0 0; font-size: 13px; }
-  button.danger { background: var(--warn); color: #fff; }
-  button.warning { background: #D97706; color: #fff; }
+  button.ai-btn { background: var(--ai); color: #fff; }
+  button.ai-btn.secondary { background: #fff; color: var(--ai); border: 1px solid var(--ai); }
+  button.small { padding: 4px 10px; margin: 0 4px 0 0; font-size: 14px; }
+  button.danger { background: var(--warn); }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .row > div { flex: 1; min-width: 150px; }
+  .row > div { flex: 1; min-width: 160px; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { background: var(--mint); font-weight: 700; }
-  td.wrap, th.wrap { white-space: normal; min-width: 180px; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: var(--mint); }
+  table.ai-table th { background: var(--aibg); color: #1E1B4B; }
+  td.num, th.num { text-align: right; }
   tr.low td { background: var(--warnbg); }
-  tr.warn-row td { background: var(--amberbg); }
-  .msg { margin-top: 10px; padding: 8px 12px; border-radius: 8px; display: none; font-size: 14px; }
+  .msg { margin-top: 12px; padding: 8px 12px; border-radius: 8px; display: none; }
   .msg.err { display: block; background: var(--warnbg); color: var(--warn); }
   .msg.ok  { display: block; background: var(--mint); color: var(--teal); }
-  .msg.warn { display: block; background: var(--amberbg); color: var(--amber); }
+  .msg.ai  { display: block; background: var(--aibg); color: var(--ai); }
   .hidden { display: none !important; }
-  .badge { background: var(--teal); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
-  .badge.warn { background: var(--warn); }
-  .badge.amber { background: #D97706; }
-  .badge.blue { background: var(--blue); }
-  .badge.gray { background: #64748B; }
-  .status { border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; display: inline-block; }
+  .badge { background: var(--teal); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 14px; }
+  .badge-ai { background: var(--ai); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 13px; font-weight: 700; }
+  .status { border-radius: 6px; padding: 2px 8px; font-size: 14px; font-weight: 700; }
   .st-open { background: #FFF3C4; color: #7A5B00; }
   .st-shipped { background: var(--mint); color: var(--teal); }
   .st-cancel { background: #E5E7EB; color: #4B5563; }
-  .avail { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: var(--mint); font-size: 14px; }
+  .st-high { background: var(--warnbg); color: var(--warn); }
+  .st-med { background: #FEF3C7; color: #92400E; }
+  .avail { margin-top: 12px; padding: 12px 16px; border-radius: 8px; background: var(--mint); }
   .avail.short { background: var(--warnbg); color: var(--warn); font-weight: 700; }
-  .avail.credit { background: var(--amberbg); color: var(--amber); font-weight: 700; }
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .stat { flex: 1; min-width: 145px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
-  .stat span { font-size: 13px; color: var(--muted); }
-  .stat b { display: block; font-size: 26px; color: var(--teal); margin-top: 2px; }
-  .stat.alert b { color: var(--warn); }
-  .alert-item {
-    border: 1px solid var(--line); border-left: 5px solid var(--warn);
-    border-radius: 8px; padding: 10px 14px; margin-top: 8px; background: #fff;
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 150px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .stat b { display: block; font-size: 28px; color: var(--teal); }
+  .stat.ai-stat b { color: var(--ai); }
+  #userInfo { font-size: 14px; }
+  #configWarning { background: var(--warnbg); color: var(--warn); padding: 12px 20px; font-weight: 700; }
+
+  /* AI 助理對話與報表樣式 */
+  .prompt-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+  .chip {
+    background: var(--aibg); color: var(--ai); border: 1px solid #C7D2FE;
+    border-radius: 20px; padding: 5px 12px; font-size: 14px; cursor: pointer; margin: 0;
   }
-  .alert-item.medium { border-left-color: #D97706; }
-  .alert-item.resolved { border-left-color: var(--teal); opacity: .72; }
+  .chip:hover { background: #E0E7FF; }
   .chat-box {
-    border: 1px solid var(--line); border-radius: 10px; background: #fff;
-    padding: 12px; max-height: 360px; overflow-y: auto; margin-top: 10px;
+    background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; max-height: 460px; overflow-y: auto; margin-top: 12px;
   }
-  .chat-msg { margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-  .chat-msg.user { background: var(--bluebg); color: #1E3A8A; margin-left: 10%; }
-  .chat-msg.ai { background: var(--mint); color: var(--dark); margin-right: 4%; }
-  .quick-q { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .quick-q button { margin-top: 0; font-size: 12px; padding: 4px 10px; }
-  .muted { color: var(--muted); font-size: 13px; }
-  #userInfo { font-size: 13px; }
-  #configWarning { background: var(--warnbg); color: var(--warn); padding: 10px 20px; font-weight: 700; font-size: 14px; }
+  .chat-msg { margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; }
+  .chat-user { background: #E2E8F0; color: #0F172A; margin-left: 15%; }
+  .chat-ai { background: #fff; border: 1px solid #C7D2FE; margin-right: 5%; }
+  .chat-meta { font-size: 13px; color: #64748B; margin-bottom: 4px; font-weight: 700; }
+  .mini-report { margin-top: 8px; font-size: 15px; }
+  .mini-report table th, .mini-report table td { padding: 6px 8px; font-size: 14px; }
+  .alert-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px;
+    background: #fff; flex-wrap: wrap;
+  }
+  .alert-item.high { border-left: 4px solid var(--warn); background: #FFFBF9; }
+  .alert-item.med { border-left: 4px solid #D97706; }
 </style>
 </head>
 <body>
 
 <div id="configWarning" class="hidden">
-  ⚠ 尚未貼上 Firebase 設定：請用文字編輯器打開此檔案，將「請貼上你們的 firebaseConfig」替換為自己專案的設定後存檔。
+  ⚠ 尚未貼上 Firebase 設定：請用記事本打開這個檔案，找到「請貼上你們的 firebaseConfig」，換成你們自己專案的設定後存檔。
 </div>
 
 <header>
-  <h1>自行車零件廠 ERP</h1>
-  <nav id="topNav" class="nav-pills hidden">
-    <a href="#sec-stock">庫存</a>
-    <a href="#sec-order">訂單</a>
-    <a href="#sec-customer">客戶額度</a>
-    <a href="#sec-invlog">異動紀錄</a>
-    <a href="#sec-forecast">智慧預測</a>
-    <a href="#sec-alerts">異常預警</a>
-    <a href="#sec-ai">AI 助理</a>
-    <a href="#sec-csv">CSV 匯入出</a>
-    <a href="#sec-audit">稽核紀錄</a>
-  </nav>
+  <h1>鐵馬精工 ERP｜接單、庫存與 AI 智慧決策</h1>
   <span id="userInfo"></span>
-  <button id="btnLogout" class="secondary hidden" style="margin:0;padding:4px 12px;font-size:13px;">登出</button>
+  <button id="btnLogout" class="secondary hidden" style="margin:0">登出</button>
 </header>
+<nav id="nav" class="hidden">
+  <button data-tab="tabStock" class="active">庫存查詢</button>
+  <button data-tab="tabOrder">接單</button>
+  <button data-tab="tabList">訂單清單</button>
+  <button data-tab="tabAI" class="ai-tab-btn">✨ AI 智慧決策與預測</button>
+  <button data-tab="tabProfile">個人資料</button>
+</nav>
 
 <main>
   <!-- ========== 登入／註冊 ========== -->
-  <section id="authView" class="card" style="max-width:460px;margin:40px auto;">
-    <h2 id="authTitle">登入系統</h2>
+  <section id="authView" class="card">
+    <h2 id="authTitle">登入</h2>
     <div id="nameField" class="hidden">
       <label for="regName">姓名</label>
       <input id="regName" placeholder="例如：王小明">
@@ -144,1181 +158,1041 @@
     <input id="email" type="email" placeholder="you@example.com">
     <label for="password">密碼（至少 6 碼）</label>
     <input id="password" type="password">
-    <div class="btn-group">
-      <button id="btnAuth">登入</button>
-      <button id="btnSwitch" class="secondary">還沒有帳號？註冊</button>
-    </div>
+    <button id="btnAuth">登入</button>
+    <button id="btnSwitch" class="secondary">還沒有帳號？註冊</button>
     <div id="authMsg" class="msg"></div>
   </section>
 
-  <!-- ========== 單一主畫面（所有功能整合於此） ========== -->
   <section id="appView" class="hidden">
 
-    <!-- 統計摘要 -->
-    <div class="stats">
-      <div class="stat"><span>產品數</span><b id="statProducts">0</b></div>
-      <div class="stat"><span>未出貨訂單</span><b id="statOpen">0</b></div>
-      <div class="stat alert"><span>可用量不足產品</span><b id="statShort">0</b></div>
-      <div class="stat alert"><span>高風險異常警示</span><b id="statAlerts">0</b></div>
-      <div class="stat"><span>信用超額客戶</span><b id="statOverCredit">0</b></div>
-    </div>
-
-    <!-- 1. 產品庫存查詢 -->
-    <div class="card" id="sec-stock">
-      <h2>
-        <span>1. 產品庫存與主檔</span>
-        <span class="muted">可用量 = 現有庫存 − 已承諾量（橘色列代表低於安全庫存）</span>
-      </h2>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>料號</th><th>品名</th><th class="num">標準成本</th><th class="num">售價</th>
-          <th class="num">毛利率</th><th class="num">現有庫存</th><th class="num">已承諾量</th>
-          <th class="num">可用量</th><th class="num">安全庫存</th><th>狀態</th>
-        </tr></thead>
-        <tbody id="stockTable"></tbody>
-      </table></div>
-      <div id="stockMsg" class="msg"></div>
-    </div>
-
-    <!-- 2. 新增銷售訂單（含信用額度檢查） -->
-    <div class="card" id="sec-order">
-      <h2>2. 新增銷售訂單（自動檢查庫存可用量與客戶信用額度）</h2>
-      <div class="row">
-        <div><label for="oCustomer">客戶</label><select id="oCustomer"></select></div>
-        <div><label for="oProduct">產品</label><select id="oProduct"></select></div>
+    <!-- ========== 庫存查詢 ========== -->
+    <div id="tabStock" class="tab">
+      <div class="stats">
+        <div class="stat">產品數<b id="statProducts">0</b></div>
+        <div class="stat">未出貨訂單<b id="statOpen">0</b></div>
+        <div class="stat">可用量不足的產品<b id="statShort">0</b></div>
+        <div class="stat ai-stat">AI 偵測風險警示<b id="statRisks">0</b></div>
       </div>
-      <div class="row">
-        <div><label for="oQty">數量</label><input id="oQty" type="number" min="1" step="1" value="10"></div>
-        <div><label for="oPrice">單價</label><input id="oPrice" type="number" min="0" step="1"></div>
-        <div><label for="oDue">預計交期</label><input id="oDue" type="date"></div>
+      <div class="card" style="margin-top:20px">
+        <h2>產品庫存</h2>
+        <p style="margin:0">可用量 = 現有庫存 − 已承諾量（已接單、尚未出貨的數量）。橘色列代表可用量低於安全庫存。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>料號</th><th>品名</th><th class="num">售價</th><th class="num">標準成本</th><th class="num">現有庫存</th>
+            <th class="num">已承諾量</th><th class="num">可用量</th><th class="num">安全庫存</th><th>狀態</th></tr></thead>
+          <tbody id="stockTable"></tbody>
+        </table></div>
+        <div id="stockMsg" class="msg"></div>
       </div>
-      <div id="availBox" class="avail">請選擇產品與客戶</div>
-      <div id="creditBox" class="avail hidden"></div>
-      <button id="btnCreateOrder">建立訂單</button>
-      <div id="orderMsg" class="msg"></div>
+      <div class="card" id="seedCard">
+        <h2>載入個案範例資料</h2>
+        <p style="margin:0">把個案資料包裡的 3 項產品（含期初庫存）和 5 家客戶寫入資料庫。已存在的料號、客戶編號會被覆蓋為期初值。</p>
+        <button id="btnSeed" class="secondary">載入範例資料</button>
+        <div id="seedMsg" class="msg"></div>
+      </div>
     </div>
 
-    <!-- 3. 訂單清單 -->
-    <div class="card">
-      <h2>3. 訂單清單</h2>
-      <div class="row">
-        <div><label for="fStatus">狀態篩選</label>
-          <select id="fStatus">
-            <option value="">全部</option>
-            <option>已接單</option>
-            <option>已出貨</option>
-            <option>已取消</option>
-          </select>
+    <!-- ========== 接單 ========== -->
+    <div id="tabOrder" class="tab hidden">
+      <div class="card">
+        <h2>新增銷售訂單</h2>
+        <div class="row">
+          <div><label for="oCustomer">客戶</label><select id="oCustomer"></select></div>
+          <div><label for="oProduct">產品</label><select id="oProduct"></select></div>
         </div>
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>訂單號碼</th><th>客戶</th><th>產品</th><th class="num">數量</th>
-          <th class="num">金額</th><th class="num">毛利率</th><th>交期</th><th>狀態</th><th>操作</th>
-        </tr></thead>
-        <tbody id="orderTable"></tbody>
-      </table></div>
-      <div id="listMsg" class="msg"></div>
-    </div>
-
-    <!-- 4. 客戶主檔與信用額度控管 -->
-    <div class="card" id="sec-customer">
-      <h2>
-        <span>4. 客戶主檔與信用額度控管</span>
-        <span class="muted">接單金額 + 已用額度 > 信用額度時自動警示</span>
-      </h2>
-      <div class="row">
-        <div><label for="cId">客戶編號</label><input id="cId" placeholder="例如：C006"></div>
-        <div><label for="cName">客戶名稱</label><input id="cName" placeholder="例如：極速單車館"></div>
-        <div><label for="cTerms">付款條件</label>
-          <select id="cTerms">
-            <option value="月結30天">月結30天</option>
-            <option value="月結60天">月結60天</option>
-            <option value="現金">現金</option>
-            <option value="預付50%">預付50%</option>
-          </select>
+        <div class="row">
+          <div><label for="oQty">數量</label><input id="oQty" type="number" min="1" step="1" value="10"></div>
+          <div><label for="oPrice">單價</label><input id="oPrice" type="number" min="0" step="1"></div>
+          <div><label for="oDue">預計交期</label><input id="oDue" type="date"></div>
         </div>
-        <div><label for="cLimit">信用額度 (NT$)</label><input id="cLimit" type="number" min="0" step="1000" value="100000"></div>
-        <div><label for="cOverdue">逾期帳款 (NT$)</label><input id="cOverdue" type="number" min="0" step="100" value="0"></div>
-      </div>
-      <div class="btn-group">
-        <button id="btnSaveCustomer">新增／更新客戶</button>
-        <button id="btnResetCustomer" class="secondary">清空表單</button>
-      </div>
-      <div id="customerMsg" class="msg"></div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>編號</th><th>客戶名稱</th><th>付款條件</th><th class="num">信用額度</th>
-          <th class="num">已用額度</th><th class="num">剩餘額度</th><th class="num">逾期帳款</th>
-          <th>額度狀態</th><th>操作</th>
-        </tr></thead>
-        <tbody id="customerTable"></tbody>
-      </table></div>
-    </div>
-
-    <!-- 5. 庫存異動紀錄（調撥／盤點／入庫／出貨扣帳） -->
-    <div class="card" id="sec-invlog">
-      <h2>
-        <span>5. 庫存異動紀錄（入庫／調撥／盤點／出貨扣帳）</span>
-        <span class="muted">完整記錄每次庫存增減來源與操作人</span>
-      </h2>
-      <div class="row">
-        <div><label for="mvProduct">產品</label><select id="mvProduct"></select></div>
-        <div><label for="mvType">異動類型</label>
-          <select id="mvType">
-            <option value="入庫">入庫 (+)</option>
-            <option value="盤盈">盤盈 (+)</option>
-            <option value="盤虧">盤虧 (−)</option>
-            <option value="調撥入">調撥入 (+)</option>
-            <option value="調撥出">調撥出 (−)</option>
-          </select>
-        </div>
-        <div><label for="mvQty">異動數量</label><input id="mvQty" type="number" min="1" step="1" value="10"></div>
-        <div><label for="mvNote">來源單號／備註</label><input id="mvNote" placeholder="例如：PO-202612-01 或 盤點調整"></div>
-      </div>
-      <button id="btnAddMovement">登記庫存異動</button>
-      <div id="mvMsg" class="msg"></div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>時間</th><th>類型</th><th>料號</th><th>品名</th>
-          <th class="num">異動量</th><th class="num">異動後庫存</th><th>來源／備註</th><th>操作人</th>
-        </tr></thead>
-        <tbody id="mvTable"></tbody>
-      </table></div>
-    </div>
-
-    <!-- 6. 智慧需求預測與自動補貨 -->
-    <div class="card" id="sec-forecast">
-      <h2>
-        <span>6. 智慧需求預測與自動補貨</span>
-        <span class="muted">結合歷史銷量、季節性、促銷檔期與外部變數（天氣／市場趨勢）</span>
-      </h2>
-      <div class="row">
-        <div><label for="fcSeason">季節性係數</label>
-          <select id="fcSeason">
-            <option value="0.9">冬季淡季 (0.9x)</option>
-            <option value="1.0" selected>平季 (1.0x)</option>
-            <option value="1.25">春季騎乘旺季 (1.25x)</option>
-            <option value="1.4">暑假環島旺季 (1.4x)</option>
-          </select>
-        </div>
-        <div><label for="fcPromo">促銷檔期</label>
-          <select id="fcPromo">
-            <option value="1.0" selected>無促銷 (1.0x)</option>
-            <option value="1.15">一般活動折扣 (1.15x)</option>
-            <option value="1.35">雙11／週年慶大促 (1.35x)</option>
-          </select>
-        </div>
-        <div><label for="fcWeather">天氣變數</label>
-          <select id="fcWeather">
-            <option value="0.88">連續梅雨／低溫 (0.88x)</option>
-            <option value="1.0" selected>正常氣候 (1.0x)</option>
-            <option value="1.12">晴朗適合騎乘 (1.12x)</option>
-          </select>
-        </div>
-        <div><label for="fcTrend">市場趨勢</label>
-          <select id="fcTrend">
-            <option value="0.95">需求趨緩 (0.95x)</option>
-            <option value="1.0" selected>持平 (1.0x)</option>
-            <option value="1.18">電動輔助車熱潮 (1.18x)</option>
-          </select>
-        </div>
-      </div>
-      <div class="btn-group">
-        <button id="btnRunForecast">重新計算需求預測</button>
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>料號</th><th>品名</th><th class="num">月均銷量(基準)</th><th class="num">預測需求</th>
-          <th class="num">現有可用量</th><th class="num">安全庫存</th><th class="num">建議補貨量</th>
-          <th>建議類型</th><th>操作</th>
-        </tr></thead>
-        <tbody id="forecastTable"></tbody>
-      </table></div>
-      <h3>補貨建議單紀錄</h3>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>單號</th><th>建立時間</th><th>料號</th><th>品名</th>
-          <th class="num">數量</th><th>類型</th><th>狀態</th><th>操作</th>
-        </tr></thead>
-        <tbody id="replenishTable"></tbody>
-      </table></div>
-      <div id="fcMsg" class="msg"></div>
-    </div>
-
-    <!-- 7. 異常偵測與風險預警 -->
-    <div class="card" id="sec-alerts">
-      <h2>
-        <span>7. 異常偵測與風險預警</span>
-        <span class="muted">自動比對毛利率波動、交期延遲、呆滯庫存與應收帳款逾期風險</span>
-      </h2>
-      <div class="btn-group">
-        <button id="btnScanAlerts">立即執行風險掃描</button>
-      </div>
-      <div id="alertList" style="margin-top:8px;"></div>
-      <div id="alertMsg" class="msg"></div>
-    </div>
-
-    <!-- 8. 自然語言查詢與 AI 助理 -->
-    <div class="card" id="sec-ai">
-      <h2>
-        <span>8. 自然語言查詢與 AI 助理</span>
-        <span class="muted">直接以口語詢問營運數據、毛利原因或報廢率，即時彙整報表</span>
-      </h2>
-      <div class="quick-q">
-        <button class="secondary" data-q="上個月哪條產線報廢率最高？">上個月哪條產線報廢率最高？</button>
-        <button class="secondary" data-q="這張訂單毛利為什麼低於標準？">這張訂單毛利為什麼低於標準？</button>
-        <button class="secondary" data-q="目前有哪些產品庫存不足？">目前有哪些產品庫存不足？</button>
-        <button class="secondary" data-q="哪些客戶信用額度快滿或超額？">哪些客戶信用額度快滿或超額？</button>
-      </div>
-      <div id="chatBox" class="chat-box">
-        <div class="chat-msg ai">您好！我是 ERP AI 助理，已連線至目前的產品、訂單、客戶額度與產線資料。請點選上方快捷問題，或直接輸入您的口語查詢。</div>
-      </div>
-      <div class="row" style="margin-top:8px;align-items:flex-end;">
-        <div style="flex:5;"><input id="aiInput" placeholder="例如：上個月哪條產線報廢率最高？"></div>
-        <div style="flex:1;min-width:100px;"><button id="btnAskAI" style="width:100%;margin-top:0;">送出查詢</button></div>
+        <div id="availBox" class="avail">請選擇產品</div>
+        <button id="btnCreateOrder">建立訂單</button>
+        <div id="orderMsg" class="msg"></div>
       </div>
     </div>
 
-    <!-- 9. 批次匯入／匯出（CSV） -->
-    <div class="card" id="sec-csv">
-      <h2>
-        <span>9. 批次匯入／匯出（CSV）</span>
-        <span class="muted">一鍵匯入／匯出產品主檔與訂單，示範與對帳快速省時</span>
-      </h2>
-      <div class="row">
-        <div>
-          <h3>產品主檔 CSV</h3>
-          <div class="btn-group">
-            <button id="btnExportProducts" class="secondary">匯出產品 CSV</button>
-            <label style="margin:0;cursor:pointer;display:inline-block;">
-              <span class="badge" style="padding:7px 14px;font-size:14px;cursor:pointer;">匯入產品 CSV</span>
-              <input id="importProductsFile" type="file" accept=".csv" class="hidden">
-            </label>
+    <!-- ========== 訂單清單 ========== -->
+    <div id="tabList" class="tab hidden">
+      <div class="card">
+        <h2>訂單清單</h2>
+        <div class="row">
+          <div><label for="fStatus">狀態篩選</label>
+            <select id="fStatus"><option value="">全部</option><option>已接單</option><option>已出貨</option><option>已取消</option></select>
           </div>
-          <p class="muted">欄位：id,name,cost,price,onHand,safetyStock,baseMonthlyDemand</p>
         </div>
-        <div>
-          <h3>訂單清單 CSV</h3>
-          <div class="btn-group">
-            <button id="btnExportOrders" class="secondary">匯出訂單 CSV</button>
-            <label style="margin:0;cursor:pointer;display:inline-block;">
-              <span class="badge" style="padding:7px 14px;font-size:14px;cursor:pointer;">匯入訂單 CSV</span>
-              <input id="importOrdersFile" type="file" accept=".csv" class="hidden">
-            </label>
+        <div class="table-wrap"><table>
+          <thead><tr><th>訂單號碼</th><th>客戶</th><th>產品</th><th class="num">數量</th><th class="num">單價</th><th class="num">金額</th>
+            <th>交期</th><th>狀態</th><th>操作</th></tr></thead>
+          <tbody id="orderTable"></tbody>
+        </table></div>
+        <div id="listMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ========== AI 智慧決策與預測模組 ========== -->
+    <div id="tabAI" class="tab hidden">
+
+      <!-- 1. 自然語言查詢與 AI 助理 -->
+      <div class="card ai-card">
+        <h2><span class="badge-ai">AI 助理</span> 自然語言查詢與即時決策報表</h2>
+        <p style="margin:0 0 8px">主管或業務可直接以口語詢問庫存、訂單毛利、產線稼動與客戶風險，AI 將即時彙整 ERP 資料庫數據並生成報表。</p>
+        <div class="prompt-chips">
+          <button type="button" class="chip" data-q="這張訂單毛利為什麼低於標準？">💬 這張訂單毛利為什麼低於標準？</button>
+          <button type="button" class="chip" data-q="上個月哪條產線報廢率最高？">💬 上個月哪條產線報廢率最高？</button>
+          <button type="button" class="chip" data-q="目前哪些產品有缺貨或呆滯庫存風險？">💬 目前哪些產品有缺貨或呆滯庫存風險？</button>
+          <button type="button" class="chip" data-q="哪家客戶未出貨金額最高、信用額度風險最大？">💬 哪家客戶信用額度風險最大？</button>
+        </div>
+        <div class="row" style="align-items:flex-end">
+          <div style="flex:4">
+            <label for="aiQueryInput">輸入您的業務或管理問題</label>
+            <input id="aiQueryInput" placeholder="例如：幫我分析目前毛利率最低的訂單，或詢問各產品補貨建議...">
           </div>
-          <p class="muted">欄位：orderNo,customerId,productId,qty,unitPrice,dueDate,status</p>
+          <div style="flex:1; min-width:120px">
+            <button id="btnAskAI" class="ai-btn" style="width:100%; margin-top:0">發送詢問</button>
+          </div>
+        </div>
+        <div id="aiChatBox" class="chat-box">
+          <div class="chat-msg chat-ai">
+            <div class="chat-meta">鐵馬精工 AI 決策助理</div>
+            您好！我已即時連線至系統的 <b>產品主檔 (products)</b>、<b>銷售訂單 (orders)</b> 與 <b>客戶主檔 (customers)</b>。請點選上方快速問題或直接輸入您的問題，我將為您彙整數據並產出分析報表。
+          </div>
         </div>
       </div>
-      <div id="csvMsg" class="msg"></div>
+
+      <!-- 2. 異常偵測與風險預警 -->
+      <div class="card ai-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+          <h2 style="margin:0"><span class="badge-ai">風險預警</span> 異常偵測與主動推播中心</h2>
+          <button id="btnPushAllAlerts" class="ai-btn secondary small">一鍵推播所有警示給負責人</button>
+        </div>
+        <p style="margin:6px 0 12px">系統自動比對「毛利率波動（&lt;25%或低於成本）」、「交期延遲／缺料」、「呆滯庫存上升」與「客戶信用額度／應收逾期風險」。</p>
+        <div id="riskAlertList"></div>
+        <div id="alertMsg" class="msg"></div>
+      </div>
+
+      <!-- 3. 智慧需求預測與自動補貨 -->
+      <div class="card ai-card">
+        <h2><span class="badge-ai">智慧預測</span> 需求預測與自動補貨／生產建議</h2>
+        <p style="margin:0 0 10px">結合歷史銷量、季節性係數、促銷檔期與外部變數（天氣與市場趨勢），自動試算未來 30 天需求並產生建議單。</p>
+        <div class="row">
+          <div>
+            <label for="aiSeason">季節性係數</label>
+            <select id="aiSeason">
+              <option value="1.0">平季（基準係數 1.0x）</option>
+              <option value="1.35" selected>春夏騎乘旺季（需求 +35%）</option>
+              <option value="0.8">冬季淡季（需求 -20%）</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiPromo">促銷檔期設定</label>
+            <select id="aiPromo">
+              <option value="0">無特別促銷（+0%）</option>
+              <option value="0.25" selected>台北國際自行車展／品牌週年慶（+25%）</option>
+              <option value="0.15">經銷商季末衝刺專案（+15%）</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiExternal">外部變數（天氣／市場趨勢）</label>
+            <select id="aiExternal">
+              <option value="0.15" selected>歐洲低碳補助＋晴朗好天氣（+15%）</option>
+              <option value="0">氣候與匯率持平（+0%）</option>
+              <option value="-0.15">連續梅雨季影響戶外騎乘（-15%）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ai-table">
+            <thead>
+              <tr>
+                <th>料號</th>
+                <th>品名</th>
+                <th class="num">歷史基準銷量</th>
+                <th class="num">AI 30天預測需求</th>
+                <th class="num">目前可用量</th>
+                <th class="num">安全庫存</th>
+                <th class="num">建議補貨/生產量</th>
+                <th>建議動作</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTable"></tbody>
+          </table>
+        </div>
+        <div class="btn-group">
+          <button id="btnGenReplenish" class="ai-btn">一鍵產生採購／生產建議單</button>
+        </div>
+        <div id="forecastMsg" class="msg"></div>
+
+        <h3>已產生的 AI 補貨／生產建議單紀錄</h3>
+        <div class="table-wrap">
+          <table class="ai-table">
+            <thead>
+              <tr>
+                <th>建議單號</th>
+                <th>類型</th>
+                <th>料號與品名</th>
+                <th class="num">建議數量</th>
+                <th>預測依據參數</th>
+                <th>狀態</th>
+              </tr>
+            </thead>
+            <tbody id="replenishListTable"></tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
 
-    <!-- 10. 操作稽核紀錄（Audit Log） -->
-    <div class="card" id="sec-audit">
-      <h2>
-        <span>10. 操作稽核紀錄（Audit Log）</span>
-        <span class="muted">追蹤誰在什麼時間修改主檔、核准補貨單、推播警示或匯入資料</span>
-      </h2>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th>時間</th><th>操作人</th><th>動作類型</th><th>對象</th><th class="wrap">詳細內容</th>
-        </tr></thead>
-        <tbody id="auditTable"></tbody>
-      </table></div>
-    </div>
-
-    <!-- 11. 載入範例資料 -->
-    <div class="card" id="sec-seed">
-      <h2>11. 載入個案範例資料</h2>
-      <p style="margin:0;font-size:14px;">將範例產品（含標準成本、期初庫存與安全庫存）、5 家客戶（含信用額度與逾期資訊）及初始訂單／產線報廢數據寫入資料庫。</p>
-      <button id="btnSeed" class="secondary">載入範例資料</button>
-      <div id="seedMsg" class="msg"></div>
+    <!-- ========== 個人資料 ========== -->
+    <div id="tabProfile" class="tab hidden">
+      <div class="card">
+        <h2>個人資料</h2>
+        <p style="margin:0 0 12px">檢視與更新你的帳號基本資訊。電子郵件與系統角色由系統管理。</p>
+        <div class="row">
+          <div>
+            <label for="pEmail">電子郵件</label>
+            <input id="pEmail" type="email" readonly>
+          </div>
+          <div>
+            <label for="pRole">角色權限</label>
+            <input id="pRole" type="text" readonly>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="pName">姓名</label>
+            <input id="pName" type="text" placeholder="請輸入姓名">
+          </div>
+          <div>
+            <label for="pDept">部門／職稱</label>
+            <input id="pDept" type="text" placeholder="例如：業務部／接單專員">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="pPhone">聯絡電話</label>
+            <input id="pPhone" type="tel" placeholder="例如：0912-345-678">
+          </div>
+          <div>
+            <label for="pNote">備註</label>
+            <input id="pNote" type="text" placeholder="選填，例如：負責中區客戶">
+          </div>
+        </div>
+        <div class="btn-group">
+          <button id="btnSaveProfile">儲存個人資料</button>
+          <button id="btnResetPassword" type="button" class="secondary">寄送密碼重設信</button>
+        </div>
+        <div id="profileMsg" class="msg"></div>
+      </div>
     </div>
 
   </section>
 </main>
 
 <script type="module">
-// ====== 請貼上你們的 firebaseConfig ======
-const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
-};
-// =======================================
-
-const hasConfig = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("請貼上");
-if (!hasConfig) {
-  document.getElementById("configWarning").classList.remove("hidden");
-}
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, onAuthStateChanged
+  signOut, onAuthStateChanged, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs,
   updateDoc, deleteDoc, query, orderBy, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const app = hasConfig ? initializeApp(firebaseConfig) : null;
-const auth = app ? getAuth(app) : null;
-const db = app ? getFirestore(app) : null;
+// ---------------- 請貼上你們的 firebaseConfig ----------------
+const firebaseConfig = {
+  apiKey: "AIzaSyBWxStgVCcX81nHXljcNZwoTRuWpIthr-g",
+  authDomain: "bike-erp-g06-aaaf6.firebaseapp.com",
+  projectId: "bike-erp-g06-aaaf6",
+  storageBucket: "bike-erp-g06-aaaf6.firebasestorage.app",
+  messagingSenderId: "810137580184",
+  appId: "1:810137580184:web:daf7f5c26a355eac8296ed"
+};
+if (firebaseConfig.apiKey.startsWith("請貼上")) {
+  document.getElementById("configWarning").classList.remove("hidden");
+}
 
-// ===== 狀態 =====
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 let currentUser = null;
-let isRegisterMode = false;
-let products = [];
-let customers = [];
-let orders = [];
-let movements = [];
-let replenishOrders = [];
-let auditLogs = [];
-let pushedAlerts = {}; // key -> { resolved, pushedAt, owner }
+let currentProfile = null;
 
-// 模擬產線報廢率數據（供自然語言查詢使用）
-const scrapLineData = [
-  { line: "A線（CNC 齒盤加工）", output: 4200, scrap: 210, rate: 5.0, reason: "刀具磨損導致齒距公差超標" },
-  { line: "B線（鏈條熱處理）", output: 6800, scrap: 136, rate: 2.0, reason: "淬火溫度波動" },
-  { line: "C線（碟煞卡鉗組裝）", output: 3100, scrap: 93, rate: 3.0, reason: "油封氣密測試未通過" }
+// ---------------- 個案範例資料（與個案資料包一致） ----------------
+const SAMPLE_PRODUCTS = [
+  { code: "FG-001", name: "鋁合金踏板（一對）", unit: "對", price: 650, stdCost: 420, stock: 120, safety: 50, baseMonthlySales: 95 },
+  { code: "FG-002", name: "鋁合金座管",         unit: "支", price: 520, stdCost: 300, stock: 80,  safety: 30, baseMonthlySales: 65 },
+  { code: "FG-003", name: "前輪花鼓",           unit: "個", price: 880, stdCost: 520, stock: 40,  safety: 20, baseMonthlySales: 50 }
+];
+const SAMPLE_CUSTOMERS = [
+  { code: "C001", name: "大雅單車有限公司",       region: "台中", terms: "月結 30 天", creditLimit: 200000, owner: "業務一課－陳專員" },
+  { code: "C002", name: "風馳自行車股份有限公司", region: "彰化", terms: "月結 60 天", creditLimit: 300000, owner: "業務一課－陳專員" },
+  { code: "C003", name: "山野戶外用品社",         region: "新竹", terms: "貨到付現",   creditLimit: 50000,  owner: "業務二課－林專員" },
+  { code: "C004", name: "GreenWheel B.V.",        region: "荷蘭", terms: "T/T 預付 30%", creditLimit: 500000, owner: "國貿部－張經理" },
+  { code: "C005", name: "速輪車業行",             region: "台南", terms: "月結 30 天", creditLimit: 100000, owner: "業務二課－林專員" }
 ];
 
-const $ = (id) => document.getElementById(id);
-const showMsg = (id, text, type = "ok") => {
-  const el = $(id);
+// 產線製造品質參考數據（供 AI 助理回答跨部門產線與報廢率查詢）
+const PRODUCTION_LINES = [
+  { line: "CNC 精密加工一線（踏板／花鼓主軸）", output: 1420, scrap: 48, rate: 3.38, mainCause: "刀具磨耗導致公差偏離（佔 62%）", owner: "製造部－李課長" },
+  { line: "陽極表面處理二線（座管／外殼）",     output: 1180, scrap: 21, rate: 1.78, mainCause: "槽液溫度波動色差（佔 55%）",     owner: "品保部－周工程師" },
+  { line: "自動化輪組裝配線",                   output: 960,  scrap: 9,  rate: 0.94, mainCause: "軸承壓合微刮傷（佔 70%）",       owner: "製造部－王組長" }
+];
+
+// ---------------- 共用小工具 ----------------
+async function addData(collectionName, data) {
+  return addDoc(collection(db, collectionName), {
+    ...data, createdBy: currentUser.email, createdAt: serverTimestamp()
+  });
+}
+async function setData(collectionName, id, data) {
+  return setDoc(doc(db, collectionName, id), {
+    ...data, updatedBy: currentUser.email, updatedAt: serverTimestamp()
+  }, { merge: true });
+}
+async function listData(collectionName, sortField) {
+  const ref = collection(db, collectionName);
+  const q = sortField ? query(ref, orderBy(sortField)) : ref;
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+async function getData(collectionName, id) {
+  const snap = await getDoc(doc(db, collectionName, id));
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+async function updateData(collectionName, id, changes) {
+  return updateDoc(doc(db, collectionName, id), {
+    ...changes, updatedBy: currentUser.email, updatedAt: serverTimestamp()
+  });
+}
+function showMsg(elementId, text, type) {
+  const el = document.getElementById(elementId);
   el.textContent = text;
   el.className = "msg " + type;
-};
-const fmtTime = (ts) => {
-  if (!ts) return "剛剛";
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleString("zh-TW", { hour12: false });
-};
-const fmtMoney = (n) => Number(n || 0).toLocaleString("zh-TW");
-const operatorName = () => currentUser?.displayName || currentUser?.email || "未知使用者";
-
-// ===== 稽核紀錄 =====
-async function writeAudit(action, target, detail) {
-  const entry = {
-    actor: operatorName(),
-    action,
-    target,
-    detail,
-    createdAt: db ? serverTimestamp() : new Date().toISOString()
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function money(n) { return Number(n || 0).toLocaleString("zh-TW"); }
+function errorText(err) {
+  const map = {
+    "auth/invalid-email": "電子郵件格式不正確",
+    "auth/missing-password": "請輸入密碼",
+    "auth/weak-password": "密碼至少要 6 碼",
+    "auth/email-already-in-use": "這個電子郵件已經註冊過了，請直接登入",
+    "auth/invalid-credential": "帳號或密碼錯誤",
+    "auth/too-many-requests": "嘗試太多次，請稍後再試",
+    "auth/configuration-not-found": "Firebase 尚未啟用「電子郵件/密碼」登入",
+    "auth/operation-not-allowed": "Firebase 尚未啟用「電子郵件/密碼」登入",
+    "auth/invalid-api-key": "firebaseConfig 貼錯了，請重新複製",
+    "auth/network-request-failed": "網路連線失敗",
+    "permission-denied": "沒有權限：請確認已登入，且 Firestore 規則已發布"
   };
-  if (db) {
-    await addDoc(collection(db, "auditLogs"), entry);
-  }
-  auditLogs.unshift({ ...entry, createdAt: new Date() });
-  renderAuditLogs();
+  return map[err.code] || ("發生錯誤：" + (err.code || err.message));
 }
 
-// ===== 庫存異動紀錄 =====
-async function writeMovement(productId, productName, type, deltaQty, afterQty, note) {
-  const entry = {
-    productId,
-    productName,
-    type,
-    deltaQty,
-    afterQty,
-    note,
-    actor: operatorName(),
-    createdAt: db ? serverTimestamp() : new Date().toISOString()
-  };
-  if (db) {
-    await addDoc(collection(db, "inventoryMovements"), entry);
-  }
-  movements.unshift({ ...entry, createdAt: new Date() });
-  renderMovements();
-}
-
-// ===== 登入／註冊 =====
-$("btnSwitch").onclick = () => {
+// ---------------- 登入／註冊／登出 ----------------
+let isRegisterMode = false;
+document.getElementById("btnSwitch").onclick = () => {
   isRegisterMode = !isRegisterMode;
-  $("authTitle").textContent = isRegisterMode ? "註冊新帳號" : "登入系統";
-  $("btnAuth").textContent = isRegisterMode ? "註冊" : "登入";
-  $("btnSwitch").textContent = isRegisterMode ? "已有帳號？返回登入" : "還沒有帳號？註冊";
-  $("nameField").classList.toggle("hidden", !isRegisterMode);
-  $("authMsg").className = "msg";
+  document.getElementById("authTitle").textContent = isRegisterMode ? "註冊" : "登入";
+  document.getElementById("btnAuth").textContent = isRegisterMode ? "註冊" : "登入";
+  document.getElementById("btnSwitch").textContent = isRegisterMode ? "已經有帳號？登入" : "還沒有帳號？註冊";
+  document.getElementById("nameField").classList.toggle("hidden", !isRegisterMode);
+  document.getElementById("authMsg").className = "msg";
 };
-
-$("btnAuth").onclick = async () => {
-  if (!auth) return showMsg("authMsg", "請先設定 firebaseConfig", "err");
-  const email = $("email").value.trim();
-  const pw = $("password").value;
+document.getElementById("btnAuth").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
   try {
     if (isRegisterMode) {
-      const cred = await createUserWithEmailAndPassword(auth, email, pw);
-      const name = $("regName").value.trim() || email.split("@")[0];
-      await setDoc(doc(db, "users", cred.user.uid), { name, email, createdAt: serverTimestamp() });
-      currentUser = { uid: cred.user.uid, email, displayName: name };
-      showMsg("authMsg", "註冊成功！", "ok");
+      const name = document.getElementById("regName").value.trim() || email;
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name, email, role: "一般使用者", dept: "", phone: "", note: "", createdAt: serverTimestamp()
+      });
+      currentProfile = { name, email, role: "一般使用者", dept: "", phone: "", note: "" };
+      showUser();
+      renderProfile();
     } else {
-      await signInWithEmailAndPassword(auth, email, pw);
+      await signInWithEmailAndPassword(auth, email, password);
     }
-  } catch (e) {
-    showMsg("authMsg", e.message, "err");
+  } catch (err) {
+    showMsg("authMsg", errorText(err), "err");
+  }
+};
+document.getElementById("btnLogout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  document.getElementById("authView").classList.toggle("hidden", !!user);
+  document.getElementById("appView").classList.toggle("hidden", !user);
+  document.getElementById("nav").classList.toggle("hidden", !user);
+  document.getElementById("btnLogout").classList.toggle("hidden", !user);
+  if (!user) {
+    currentProfile = null;
+    document.getElementById("userInfo").textContent = "";
+    return;
+  }
+  try {
+    currentProfile = await getData("users", user.uid) || currentProfile
+      || { name: user.email, email: user.email, role: "一般使用者", dept: "", phone: "", note: "" };
+  } catch (err) {
+    currentProfile = { name: user.email, email: user.email, role: "一般使用者", dept: "", phone: "", note: "" };
+  }
+  showUser();
+  renderProfile();
+  refreshAll();
+});
+function showUser() {
+  if (!currentProfile) return;
+  document.getElementById("userInfo").innerHTML =
+    esc(currentProfile.name) + ' <span class="badge">' + esc(currentProfile.role) + "</span>";
+}
+
+// ---------------- 個人資料 ----------------
+function renderProfile() {
+  if (!currentUser) return;
+  const p = currentProfile || {};
+  document.getElementById("pEmail").value = p.email || currentUser.email || "";
+  document.getElementById("pRole").value = p.role || "一般使用者";
+  document.getElementById("pName").value = p.name || "";
+  document.getElementById("pDept").value = p.dept || "";
+  document.getElementById("pPhone").value = p.phone || "";
+  document.getElementById("pNote").value = p.note || "";
+}
+
+document.getElementById("btnSaveProfile").onclick = async () => {
+  if (!currentUser) return;
+  const name = document.getElementById("pName").value.trim();
+  const dept = document.getElementById("pDept").value.trim();
+  const phone = document.getElementById("pPhone").value.trim();
+  const note = document.getElementById("pNote").value.trim();
+  if (!name) return showMsg("profileMsg", "請輸入姓名", "err");
+
+  try {
+    await setData("users", currentUser.uid, {
+      name, email: currentUser.email,
+      role: currentProfile?.role || "一般使用者",
+      dept, phone, note
+    });
+    currentProfile = {
+      ...(currentProfile || {}),
+      name, email: currentUser.email,
+      role: currentProfile?.role || "一般使用者",
+      dept, phone, note
+    };
+    showUser();
+    renderProfile();
+    showMsg("profileMsg", "個人資料已儲存", "ok");
+  } catch (err) {
+    showMsg("profileMsg", errorText(err), "err");
   }
 };
 
-$("btnLogout").onclick = () => auth && signOut(auth);
-
-if (auth) {
-  onAuthStateChanged(auth, async (u) => {
-    if (u) {
-      let name = u.email;
-      try {
-        const snap = await getDoc(doc(db, "users", u.uid));
-        if (snap.exists() && snap.data().name) name = snap.data().name;
-      } catch {}
-      currentUser = { uid: u.uid, email: u.email, displayName: name };
-      $("userInfo").textContent = `👤 ${name}`;
-      $("authView").classList.add("hidden");
-      $("appView").classList.remove("hidden");
-      $("topNav").classList.remove("hidden");
-      $("btnLogout").classList.remove("hidden");
-      await loadAllData();
-    } else {
-      currentUser = null;
-      $("userInfo").textContent = "";
-      $("authView").classList.remove("hidden");
-      $("appView").classList.add("hidden");
-      $("topNav").classList.add("hidden");
-      $("btnLogout").classList.add("hidden");
-    }
-  });
-}
-
-// ===== 讀取所有資料 =====
-async function loadAllData() {
-  if (!db) return;
-  const [pSnap, cSnap, oSnap, mSnap, rSnap, aSnap] = await Promise.all([
-    getDocs(collection(db, "products")),
-    getDocs(collection(db, "customers")),
-    getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc"))),
-    getDocs(query(collection(db, "inventoryMovements"), orderBy("createdAt", "desc"))),
-    getDocs(query(collection(db, "replenishOrders"), orderBy("createdAt", "desc"))),
-    getDocs(query(collection(db, "auditLogs"), orderBy("createdAt", "desc")))
-  ]);
-  products = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  customers = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  orders = oSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  movements = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  replenishOrders = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  auditLogs = aSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-  renderAll();
-}
-
-function getCommittedQty(productId) {
-  return orders
-    .filter(o => o.productId === productId && o.status === "已接單")
-    .reduce((s, o) => s + Number(o.qty || 0), 0);
-}
-
-function getUsedCredit(customerId) {
-  return orders
-    .filter(o => o.customerId === customerId && o.status === "已接單")
-    .reduce((s, o) => s + Number(o.qty || 0) * Number(o.unitPrice || 0), 0);
-}
-
-function renderAll() {
-  renderStockAndDropdowns();
-  renderOrders();
-  renderCustomers();
-  renderMovements();
-  renderForecast();
-  renderReplenishOrders();
-  renderAlerts();
-  renderAuditLogs();
-  updateStats();
-}
-
-function updateStats() {
-  const shortCount = products.filter(p => (Number(p.onHand || 0) - getCommittedQty(p.id)) < Number(p.safetyStock || 0)).length;
-  const openCount = orders.filter(o => o.status === "已接單").length;
-  const overCreditCount = customers.filter(c => getUsedCredit(c.id) > Number(c.creditLimit || 0)).length;
-  const alerts = detectAlerts();
-  const highAlerts = alerts.filter(a => a.severity === "高" && !pushedAlerts[a.key]?.resolved).length;
-
-  $("statProducts").textContent = products.length;
-  $("statOpen").textContent = openCount;
-  $("statShort").textContent = shortCount;
-  $("statAlerts").textContent = highAlerts;
-  $("statOverCredit").textContent = overCreditCount;
-}
-
-// ===== 1. 庫存表格與下拉選單 =====
-function renderStockAndDropdowns() {
-  const tbody = $("stockTable");
-  tbody.innerHTML = "";
-  products.forEach(p => {
-    const committed = getCommittedQty(p.id);
-    const onHand = Number(p.onHand || 0);
-    const avail = onHand - committed;
-    const safety = Number(p.safetyStock || 0);
-    const cost = Number(p.cost || 0);
-    const price = Number(p.price || 0);
-    const margin = price > 0 ? (((price - cost) / price) * 100).toFixed(1) + "%" : "-";
-    const isLow = avail < safety;
-    const tr = document.createElement("tr");
-    if (isLow) tr.className = "low";
-    tr.innerHTML = `
-      <td><b>${p.id}</b></td>
-      <td>${p.name}</td>
-      <td class="num">${fmtMoney(cost)}</td>
-      <td class="num">${fmtMoney(price)}</td>
-      <td class="num">${margin}</td>
-      <td class="num">${onHand}</td>
-      <td class="num">${committed}</td>
-      <td class="num"><b>${avail}</b></td>
-      <td class="num">${safety}</td>
-      <td>${isLow ? '<span class="badge warn">可用量不足</span>' : '<span class="badge">正常</span>'}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-
-  const oCust = $("oCustomer");
-  const curC = oCust.value;
-  oCust.innerHTML = customers.map(c => `<option value="${c.id}">${c.id}｜${c.name}</option>`).join("");
-  if (curC) oCust.value = curC;
-
-  const oProd = $("oProduct");
-  const curP = oProd.value;
-  oProd.innerHTML = products.map(p => `<option value="${p.id}">${p.id}｜${p.name}</option>`).join("");
-  if (curP) oProd.value = curP;
-
-  const mvProd = $("mvProduct");
-  const curM = mvProd.value;
-  mvProd.innerHTML = products.map(p => `<option value="${p.id}">${p.id}｜${p.name}</option>`).join("");
-  if (curM) mvProd.value = curM;
-
-  updateOrderPreview();
-}
-
-// ===== 2. 新增訂單預覽（庫存 + 信用額度） =====
-function updateOrderPreview() {
-  const pid = $("oProduct").value;
-  const cid = $("oCustomer").value;
-  const qty = Number($("oQty").value || 0);
-  const price = Number($("oPrice").value || 0);
-  const p = products.find(x => x.id === pid);
-  const c = customers.find(x => x.id === cid);
-
-  if (p) {
-    if (!$("oPrice").value) $("oPrice").value = p.price || 0;
-    const avail = Number(p.onHand || 0) - getCommittedQty(p.id);
-    const box = $("availBox");
-    const after = avail - qty;
-    box.className = "avail" + (after < 0 ? " short" : "");
-    box.textContent = `【庫存檢查】${p.name} 目前可用量：${avail}；接單 ${qty} 後剩餘：${after}` + (after < 0 ? "（⚠ 庫存不足！）" : "");
+document.getElementById("btnResetPassword").onclick = async () => {
+  if (!currentUser?.email) return;
+  if (!confirm(`確定要寄送密碼重設信至 ${currentUser.email} 嗎？`)) return;
+  try {
+    await sendPasswordResetEmail(auth, currentUser.email);
+    showMsg("profileMsg", `已寄出密碼重設信至 ${currentUser.email}，請查收信件`, "ok");
+  } catch (err) {
+    showMsg("profileMsg", errorText(err), "err");
   }
+};
 
-  const cBox = $("creditBox");
-  if (c) {
-    const used = getUsedCredit(c.id);
-    const limit = Number(c.creditLimit || 0);
-    const orderAmt = qty * (Number($("oPrice").value || 0));
-    const projected = used + orderAmt;
-    cBox.classList.remove("hidden");
-    const over = projected > limit;
-    cBox.className = "avail" + (over ? " credit" : "");
-    cBox.textContent = `【信用額度】${c.name}（${c.terms || "月結30天"}）額度：$${fmtMoney(limit)}｜已用：$${fmtMoney(used)}｜本單：$${fmtMoney(orderAmt)}｜合計：$${fmtMoney(projected)}` + (over ? `（⚠ 超過額度 $${fmtMoney(projected - limit)}！）` : "（正常）");
-  } else {
-    cBox.classList.add("hidden");
-  }
-}
-
-["oProduct", "oCustomer", "oQty", "oPrice"].forEach(id => {
-  $(id).addEventListener("change", () => {
-    if (id === "oProduct") {
-      const p = products.find(x => x.id === $("oProduct").value);
-      if (p) $("oPrice").value = p.price || 0;
-    }
-    updateOrderPreview();
-  });
-  $(id).addEventListener("input", updateOrderPreview);
+// ---------------- 分頁切換 ----------------
+document.querySelectorAll("#nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("hidden", t.id !== btn.dataset.tab));
+    refreshAll();
+  };
 });
 
-$("btnCreateOrder").onclick = async () => {
-  if (!db) return showMsg("orderMsg", "請先設定 firebaseConfig", "err");
-  const cid = $("oCustomer").value;
-  const pid = $("oProduct").value;
-  const qty = Number($("oQty").value || 0);
-  const unitPrice = Number($("oPrice").value || 0);
-  const dueDate = $("oDue").value;
-  if (!cid || !pid || qty <= 0) return showMsg("orderMsg", "請完整填寫客戶、產品與大於 0 的數量", "err");
+// ---------------- 資料快取與計算 ----------------
+let products = [], customers = [], orders = [], replenishments = [];
 
-  const c = customers.find(x => x.id === cid);
-  const p = products.find(x => x.id === pid);
-  const orderAmt = qty * unitPrice;
-  const used = getUsedCredit(cid);
-  const limit = Number(c?.creditLimit || 0);
-  if (used + orderAmt > limit) {
-    const ok = confirm(`⚠ 信用額度警示！\n客戶「${c.name}」額度 $${fmtMoney(limit)}，已用 $${fmtMoney(used)}，加上本單 $${fmtMoney(orderAmt)} 將超額 $${fmtMoney(used + orderAmt - limit)}。\n確定仍要強制接單嗎？`);
-    if (!ok) return;
+function committedQty(productCode, excludeOrderId) {
+  return orders
+    .filter(o => o.status === "已接單" && o.productCode === productCode && o.id !== excludeOrderId)
+    .reduce((sum, o) => sum + Number(o.qty || 0), 0);
+}
+function availableQty(p) { return Number(p.stock || 0) - committedQty(p.code); }
+
+async function refreshAll() {
+  try {
+    [products, customers, orders, replenishments] = await Promise.all([
+      listData("products", "code"),
+      listData("customers", "code"),
+      listData("orders", "orderNo"),
+      listData("replenishment_orders", "docNo").catch(() => [])
+    ]);
+  } catch (err) {
+    showMsg("stockMsg", errorText(err), "err");
+    return;
   }
+  renderStock();
+  renderOrderForm();
+  renderOrders();
+  renderAIModule();
+  renderProfile();
+}
 
-  const orderNo = "SO-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.floor(Math.random()*900+100);
-  await addDoc(collection(db, "orders"), {
-    orderNo, customerId: cid, customerName: c?.name || cid,
-    productId: pid, productName: p?.name || pid,
-    qty, unitPrice, costSnapshot: Number(p?.cost || 0),
-    dueDate, status: "已接單",
-    createdBy: operatorName(), createdAt: serverTimestamp()
-  });
-  await writeAudit("建立訂單", orderNo, `客戶 ${c?.name}，${p?.name} x ${qty}，金額 $${fmtMoney(orderAmt)}`);
-  showMsg("orderMsg", `已建立訂單 ${orderNo}` + (used + orderAmt > limit ? "（已超額放行並寫入稽核）" : ""), used + orderAmt > limit ? "warn" : "ok");
-  await loadAllData();
+// ---------------- 庫存查詢 ----------------
+function renderStock() {
+  let shortCount = 0;
+  document.getElementById("stockTable").innerHTML = products.map(p => {
+    const committed = committedQty(p.code);
+    const avail = Number(p.stock || 0) - committed;
+    const low = avail < Number(p.safety || 0);
+    if (low) shortCount++;
+    const state = avail < 0 ? "缺貨，需生產 " + (-avail) : (low ? "低於安全庫存" : "正常");
+    return `<tr class="${low ? "low" : ""}">
+      <td>${esc(p.code)}</td><td>${esc(p.name)}</td><td class="num">${money(p.price)}</td>
+      <td class="num">${money(p.stdCost || 0)}</td>
+      <td class="num">${money(p.stock)}</td><td class="num">${money(committed)}</td>
+      <td class="num"><b>${money(avail)}</b></td><td class="num">${money(p.safety)}</td><td>${esc(state)}</td></tr>`;
+  }).join("") || '<tr><td colspan="9">尚無產品資料，請按下方「載入範例資料」</td></tr>';
+  document.getElementById("statProducts").textContent = products.length;
+  document.getElementById("statOpen").textContent = orders.filter(o => o.status === "已接單").length;
+  document.getElementById("statShort").textContent = shortCount;
+}
+
+document.getElementById("btnSeed").onclick = async () => {
+  if (!confirm("確定要載入範例資料嗎？同料號的庫存會被重設為期初值。")) return;
+  try {
+    for (const p of SAMPLE_PRODUCTS) await setData("products", p.code, p);
+    for (const c of SAMPLE_CUSTOMERS) await setData("customers", c.code, c);
+    showMsg("seedMsg", "已載入 3 項產品、5 家客戶", "ok");
+    refreshAll();
+  } catch (err) {
+    showMsg("seedMsg", errorText(err), "err");
+  }
 };
 
-// ===== 3. 訂單清單 =====
-$("fStatus").onchange = renderOrders;
+// ---------------- 接單 ----------------
+function renderOrderForm() {
+  const cSel = document.getElementById("oCustomer");
+  const pSel = document.getElementById("oProduct");
+  const keepC = cSel.value, keepP = pSel.value;
+  cSel.innerHTML = '<option value="">請選擇</option>' + customers.map(c =>
+    `<option value="${esc(c.code)}">${esc(c.code)} ${esc(c.name)}</option>`).join("");
+  pSel.innerHTML = '<option value="">請選擇</option>' + products.map(p =>
+    `<option value="${esc(p.code)}">${esc(p.code)} ${esc(p.name)}</option>`).join("");
+  cSel.value = keepC; pSel.value = keepP;
+  updateAvail();
+}
+
+function updateAvail() {
+  const box = document.getElementById("availBox");
+  const p = products.find(x => x.code === document.getElementById("oProduct").value);
+  if (!p) { box.className = "avail"; box.textContent = "請選擇產品"; return; }
+  const qty = Number(document.getElementById("oQty").value || 0);
+  const avail = availableQty(p);
+  const after = avail - qty;
+  box.className = "avail" + (after < 0 ? " short" : "");
+  box.textContent = `現有庫存 ${money(p.stock)}，已承諾 ${money(committedQty(p.code))}，可用量 ${money(avail)}。`
+    + (after < 0 ? `接下這張訂單後會短缺 ${money(-after)} ${p.unit || ""}，需安排生產。` : `接單後剩餘可用量 ${money(after)}。`);
+}
+
+document.getElementById("oProduct").onchange = () => {
+  const p = products.find(x => x.code === document.getElementById("oProduct").value);
+  if (p) document.getElementById("oPrice").value = p.price;
+  updateAvail();
+};
+document.getElementById("oQty").oninput = updateAvail;
+
+function nextOrderNo() {
+  const today = new Date();
+  const ymd = today.getFullYear() + String(today.getMonth() + 1).padStart(2, "0") + String(today.getDate()).padStart(2, "0");
+  const prefix = "SO" + ymd + "-";
+  const seq = orders.filter(o => String(o.orderNo).startsWith(prefix)).length + 1;
+  return prefix + String(seq).padStart(3, "0");
+}
+
+document.getElementById("btnCreateOrder").onclick = async () => {
+  const c = customers.find(x => x.code === document.getElementById("oCustomer").value);
+  const p = products.find(x => x.code === document.getElementById("oProduct").value);
+  const qty = Number(document.getElementById("oQty").value);
+  const price = Number(document.getElementById("oPrice").value);
+  const due = document.getElementById("oDue").value;
+  if (!c || !p) return showMsg("orderMsg", "請選擇客戶和產品", "err");
+  if (!Number.isInteger(qty) || qty <= 0) return showMsg("orderMsg", "數量必須是正整數", "err");
+  if (!(price >= 0)) return showMsg("orderMsg", "請輸入單價", "err");
+  if (!due) return showMsg("orderMsg", "請選擇預計交期", "err");
+
+  const short = qty - availableQty(p);
+  if (short > 0 && !confirm(`可用量不足，會短缺 ${short}。仍要接單嗎？`)) return;
+
+  const orderNo = nextOrderNo();
+  try {
+    await setData("orders", orderNo, {
+      orderNo, customerCode: c.code, customerName: c.name,
+      productCode: p.code, productName: p.name, qty, price, amount: qty * price,
+      dueDate: due, status: "已接單", createdBy: currentUser.email, createdAt: serverTimestamp()
+    });
+    showMsg("orderMsg", `已建立訂單 ${orderNo}，金額 ${money(qty * price)} 元` + (short > 0 ? `（需生產 ${short}）` : ""), "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("orderMsg", errorText(err), "err");
+  }
+};
+
+// ---------------- 訂單清單：出貨、取消 ----------------
+document.getElementById("fStatus").onchange = renderOrders;
 
 function renderOrders() {
-  const filter = $("fStatus").value;
-  const tbody = $("orderTable");
-  tbody.innerHTML = "";
-  const list = filter ? orders.filter(o => o.status === filter) : orders;
-  list.forEach(o => {
-    const amt = Number(o.qty || 0) * Number(o.unitPrice || 0);
-    const p = products.find(x => x.id === o.productId);
-    const cost = Number(o.costSnapshot ?? p?.cost ?? 0);
-    const marginNum = o.unitPrice > 0 ? ((o.unitPrice - cost) / o.unitPrice) * 100 : 0;
-    const stClass = o.status === "已接單" ? "st-open" : o.status === "已出貨" ? "st-shipped" : "st-cancel";
-    const tr = document.createElement("tr");
-    if (marginNum < 20 && o.status !== "已取消") tr.className = "warn-row";
-    tr.innerHTML = `
-      <td><b>${o.orderNo}</b></td>
-      <td>${o.customerName || o.customerId}</td>
-      <td>${o.productName || o.productId}</td>
-      <td class="num">${o.qty}</td>
-      <td class="num">${fmtMoney(amt)}</td>
-      <td class="num">${marginNum.toFixed(1)}%${marginNum < 20 ? ' ⚠' : ''}</td>
-      <td>${o.dueDate || "-"}</td>
-      <td><span class="status ${stClass}">${o.status}</span></td>
-      <td>
-        ${o.status === "已接單"
-          ? `<button class="small" data-ship="${o.id}">出貨</button>
-             <button class="small danger" data-cancel="${o.id}">取消</button>`
-          : `<span class="muted">-</span>`}
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
+  const f = document.getElementById("fStatus").value;
+  const rows = orders.filter(o => !f || o.status === f).slice().reverse();
+  const cls = { "已接單": "st-open", "已出貨": "st-shipped", "已取消": "st-cancel" };
+  document.getElementById("orderTable").innerHTML = rows.map(o => `
+    <tr><td>${esc(o.orderNo)}</td><td>${esc(o.customerName)}</td><td>${esc(o.productName)}</td>
+      <td class="num">${money(o.qty)}</td><td class="num">${money(o.price)}</td><td class="num">${money(o.amount)}</td><td>${esc(o.dueDate)}</td>
+      <td><span class="status ${cls[o.status] || ""}">${esc(o.status)}</span></td>
+      <td>${o.status === "已接單"
+        ? `<button class="small" data-ship="${esc(o.id)}">出貨</button><button class="small danger" data-cancel="${esc(o.id)}">取消</button>`
+        : ""}</td></tr>`).join("") || '<tr><td colspan="9">沒有訂單</td></tr>';
 
-  tbody.querySelectorAll("[data-ship]").forEach(btn => {
-    btn.onclick = () => shipOrder(btn.dataset.ship);
-  });
-  tbody.querySelectorAll("[data-cancel]").forEach(btn => {
-    btn.onclick = () => cancelOrder(btn.dataset.cancel);
-  });
+  document.querySelectorAll("[data-ship]").forEach(b => b.onclick = () => shipOrder(b.dataset.ship));
+  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => cancelOrder(b.dataset.cancel));
 }
 
 async function shipOrder(id) {
   const o = orders.find(x => x.id === id);
-  const p = products.find(x => x.id === o.productId);
-  if (!o || !p) return;
-  const newOnHand = Number(p.onHand || 0) - Number(o.qty || 0);
-  if (newOnHand < 0) return showMsg("listMsg", `現有庫存不足，無法出貨 ${o.orderNo}`, "err");
-  await updateDoc(doc(db, "products", p.id), { onHand: increment(-Number(o.qty)) });
-  await updateDoc(doc(db, "orders", o.id), { status: "已出貨", shippedAt: serverTimestamp() });
-  await writeMovement(p.id, p.name, "出貨扣帳", -Number(o.qty), newOnHand, `銷售訂單 ${o.orderNo}`);
-  await writeAudit("訂單出貨", o.orderNo, `扣減 ${p.id} 庫存 ${o.qty}，剩餘 ${newOnHand}`);
-  showMsg("listMsg", `訂單 ${o.orderNo} 已出貨並記錄庫存異動`, "ok");
-  await loadAllData();
+  const p = products.find(x => x.code === o.productCode);
+  if (!p) return showMsg("listMsg", "找不到產品 " + o.productCode, "err");
+  if (Number(p.stock) < Number(o.qty)) {
+    return showMsg("listMsg", `${p.name} 現有庫存 ${p.stock}，不足 ${o.qty}，無法出貨`, "err");
+  }
+  if (!confirm(`確定出貨 ${o.orderNo}：${o.productName} × ${o.qty}？`)) return;
+  try {
+    await updateData("products", p.code, { stock: increment(-Number(o.qty)) });
+    await updateData("orders", id, { status: "已出貨", shippedAt: serverTimestamp() });
+    showMsg("listMsg", `${o.orderNo} 已出貨，庫存扣除 ${o.qty}`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("listMsg", errorText(err), "err");
+  }
 }
 
 async function cancelOrder(id) {
   const o = orders.find(x => x.id === id);
-  if (!o) return;
-  await updateDoc(doc(db, "orders", o.id), { status: "已取消" });
-  await writeAudit("取消訂單", o.orderNo, `客戶 ${o.customerName}，${o.productId} x ${o.qty}`);
-  showMsg("listMsg", `已取消訂單 ${o.orderNo}`, "ok");
-  await loadAllData();
+  if (!confirm(`確定取消 ${o.orderNo}？`)) return;
+  try {
+    await updateData("orders", id, { status: "已取消" });
+    showMsg("listMsg", `${o.orderNo} 已取消`, "ok");
+    await refreshAll();
+  } catch (err) {
+    showMsg("listMsg", errorText(err), "err");
+  }
 }
 
-// ===== 4. 客戶主檔與信用額度 =====
-function renderCustomers() {
-  const tbody = $("customerTable");
-  tbody.innerHTML = "";
-  customers.forEach(c => {
-    const used = getUsedCredit(c.id);
-    const limit = Number(c.creditLimit || 0);
-    const remain = limit - used;
-    const overdue = Number(c.overdueAmount || 0);
-    const isOver = remain < 0;
-    const isNear = !isOver && limit > 0 && used / limit >= 0.8;
-    const tr = document.createElement("tr");
-    if (isOver) tr.className = "low";
-    else if (isNear || overdue > 0) tr.className = "warn-row";
-    tr.innerHTML = `
-      <td><b>${c.id}</b></td>
-      <td>${c.name}</td>
-      <td>${c.terms || "月結30天"}</td>
-      <td class="num">${fmtMoney(limit)}</td>
-      <td class="num">${fmtMoney(used)}</td>
-      <td class="num"><b>${fmtMoney(remain)}</b></td>
-      <td class="num">${overdue > 0 ? `<span style="color:var(--warn);font-weight:700">${fmtMoney(overdue)}</span>` : "0"}</td>
-      <td>${isOver ? '<span class="badge warn">已超額</span>' : isNear ? '<span class="badge amber">接近上限</span>' : '<span class="badge">正常</span>'}</td>
-      <td><button class="small secondary" data-edit-c="${c.id}">編輯</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
-  tbody.querySelectorAll("[data-edit-c]").forEach(btn => {
-    btn.onclick = () => {
-      const c = customers.find(x => x.id === btn.dataset.editC);
-      if (!c) return;
-      $("cId").value = c.id;
-      $("cName").value = c.name;
-      $("cTerms").value = c.terms || "月結30天";
-      $("cLimit").value = c.creditLimit || 0;
-      $("cOverdue").value = c.overdueAmount || 0;
-    };
-  });
+// =====================================================================
+//  AI 智慧決策與預測模組
+// =====================================================================
+
+let currentForecasts = [];
+let detectedRisks = [];
+
+function renderAIModule() {
+  computeAndRenderRisks();
+  computeAndRenderForecast();
+  renderReplenishHistory();
 }
 
-$("btnResetCustomer").onclick = () => {
-  $("cId").value = ""; $("cName").value = ""; $("cLimit").value = "100000"; $("cOverdue").value = "0";
-};
+// ---------------- 模組 A：異常偵測與風險預警 ----------------
+function computeAndRenderRisks() {
+  const risks = [];
+  const todayStr = new Date().toISOString().slice(0, 10);
 
-$("btnSaveCustomer").onclick = async () => {
-  if (!db) return showMsg("customerMsg", "請先設定 firebaseConfig", "err");
-  const id = $("cId").value.trim();
-  const name = $("cName").value.trim();
-  const terms = $("cTerms").value;
-  const creditLimit = Number($("cLimit").value || 0);
-  const overdueAmount = Number($("cOverdue").value || 0);
-  if (!id || !name) return showMsg("customerMsg", "請填寫客戶編號與名稱", "err");
-  await setDoc(doc(db, "customers", id), { name, terms, creditLimit, overdueAmount }, { merge: true });
-  await writeAudit("新增／編輯客戶", id, `${name}｜額度 $${fmtMoney(creditLimit)}｜付款條件 ${terms}｜逾期 $${fmtMoney(overdueAmount)}`);
-  showMsg("customerMsg", `已儲存客戶 ${id} ${name}`, "ok");
-  await loadAllData();
-};
-
-// ===== 5. 庫存異動紀錄 =====
-$("btnAddMovement").onclick = async () => {
-  if (!db) return showMsg("mvMsg", "請先設定 firebaseConfig", "err");
-  const pid = $("mvProduct").value;
-  const type = $("mvType").value;
-  const qty = Number($("mvQty").value || 0);
-  const note = $("mvNote").value.trim() || "手動登記";
-  const p = products.find(x => x.id === pid);
-  if (!p || qty <= 0) return showMsg("mvMsg", "請選擇產品並輸入大於 0 的數量", "err");
-
-  const isPlus = (type === "入庫" || type === "盤盈" || type === "調撥入");
-  const delta = isPlus ? qty : -qty;
-  const afterQty = Number(p.onHand || 0) + delta;
-  if (afterQty < 0) return showMsg("mvMsg", "異動後庫存不可小於 0", "err");
-
-  await updateDoc(doc(db, "products", p.id), { onHand: increment(delta) });
-  await writeMovement(p.id, p.name, type, delta, afterQty, note);
-  await writeAudit("庫存異動", p.id, `${type} ${delta > 0 ? "+" : ""}${delta}（異動後 ${afterQty}），來源：${note}`);
-  showMsg("mvMsg", `已完成 ${p.id} ${type} ${qty}，異動後庫存：${afterQty}`, "ok");
-  await loadAllData();
-};
-
-function renderMovements() {
-  const tbody = $("mvTable");
-  tbody.innerHTML = "";
-  movements.slice(0, 40).forEach(m => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${fmtTime(m.createdAt)}</td>
-      <td><span class="badge ${m.deltaQty > 0 ? '' : 'amber'}">${m.type}</span></td>
-      <td><b>${m.productId}</b></td>
-      <td>${m.productName}</td>
-      <td class="num" style="color:${m.deltaQty > 0 ? 'var(--teal)' : 'var(--warn)'};font-weight:700">${m.deltaQty > 0 ? '+' : ''}${m.deltaQty}</td>
-      <td class="num">${m.afterQty}</td>
-      <td>${m.note || "-"}</td>
-      <td>${m.actor || "-"}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-// ===== 6. 智慧需求預測與自動補貨 =====
-$("btnRunForecast").onclick = () => {
-  renderForecast();
-  showMsg("fcMsg", "已依據最新係數重新計算各品項需求預測與補貨建議", "ok");
-};
-
-function renderForecast() {
-  const factor = Number($("fcSeason").value) * Number($("fcPromo").value) * Number($("fcWeather").value) * Number($("fcTrend").value);
-  const tbody = $("forecastTable");
-  tbody.innerHTML = "";
-  products.forEach(p => {
-    const base = Number(p.baseMonthlyDemand || Math.max(20, Number(p.safetyStock || 20) * 1.5));
-    const forecast = Math.round(base * factor);
-    const avail = Number(p.onHand || 0) - getCommittedQty(p.id);
-    const safety = Number(p.safetyStock || 0);
-    const suggest = Math.max(0, forecast + safety - avail);
-    const type = (p.id.startsWith("P") && p.name.includes("齒盤")) ? "生產建議單" : "採購建議單";
-    const tr = document.createElement("tr");
-    if (suggest > 0) tr.className = "warn-row";
-    tr.innerHTML = `
-      <td><b>${p.id}</b></td>
-      <td>${p.name}</td>
-      <td class="num">${base}</td>
-      <td class="num"><b>${forecast}</b></td>
-      <td class="num">${avail}</td>
-      <td class="num">${safety}</td>
-      <td class="num" style="color:${suggest > 0 ? 'var(--warn)' : 'var(--teal)'};font-weight:700">${suggest}</td>
-      <td>${suggest > 0 ? type : "庫存充足"}</td>
-      <td>${suggest > 0 ? `<button class="small" data-rep-p="${p.id}" data-rep-q="${suggest}" data-rep-t="${type}">產生建議單</button>` : "-"}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-
-  tbody.querySelectorAll("[data-rep-p]").forEach(btn => {
-    btn.onclick = () => createReplenishOrder(btn.dataset.repP, Number(btn.dataset.repQ), btn.dataset.repT);
-  });
-}
-
-async function createReplenishOrder(pid, qty, type) {
-  if (!db) return;
-  const p = products.find(x => x.id === pid);
-  const docNo = (type.includes("生產") ? "MO-" : "PR-") + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + Math.floor(Math.random()*900+100);
-  await addDoc(collection(db, "replenishOrders"), {
-    docNo, productId: pid, productName: p?.name || pid,
-    qty, type, status: "待核准",
-    createdBy: operatorName(), createdAt: serverTimestamp()
-  });
-  await writeAudit("產生補貨建議單", docNo, `${type}｜${p?.name} x ${qty}`);
-  showMsg("fcMsg", `已自動產生 ${type}：${docNo}`, "ok");
-  await loadAllData();
-}
-
-function renderReplenishOrders() {
-  const tbody = $("replenishTable");
-  tbody.innerHTML = "";
-  replenishOrders.forEach(r => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><b>${r.docNo}</b></td>
-      <td>${fmtTime(r.createdAt)}</td>
-      <td>${r.productId}</td>
-      <td>${r.productName}</td>
-      <td class="num">${r.qty}</td>
-      <td>${r.type}</td>
-      <td><span class="badge ${r.status === '已核准' ? '' : 'amber'}">${r.status}</span></td>
-      <td>${r.status === "待核准" ? `<button class="small" data-approve="${r.id}">核准</button>` : `<span class="muted">已核准</span>`}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-  tbody.querySelectorAll("[data-approve]").forEach(btn => {
-    btn.onclick = async () => {
-      const r = replenishOrders.find(x => x.id === btn.dataset.approve);
-      if (!r) return;
-      await updateDoc(doc(db, "replenishOrders", r.id), { status: "已核准", approvedBy: operatorName() });
-      await writeAudit("核准補貨單", r.docNo, `核准 ${r.type}｜${r.productName} x ${r.qty}`);
-      showMsg("fcMsg", `已核准補貨單 ${r.docNo}`, "ok");
-      await loadAllData();
-    };
-  });
-}
-
-// ===== 7. 異常偵測與風險預警 =====
-function detectAlerts() {
-  const list = [];
-  const today = new Date().toISOString().slice(0, 10);
-
-  // 1. 低毛利率訂單偵測
+  // 1. 毛利率波動偵測（檢查標準毛利率 < 25% 或低於標準成本的訂單）
   orders.filter(o => o.status !== "已取消").forEach(o => {
-    const p = products.find(x => x.id === o.productId);
-    const cost = Number(o.costSnapshot ?? p?.cost ?? 0);
-    const margin = o.unitPrice > 0 ? ((o.unitPrice - cost) / o.unitPrice) * 100 : 0;
+    const p = products.find(x => x.code === o.productCode);
+    if (!p || !p.stdCost) return;
+    const price = Number(o.price || 0);
+    const cost = Number(p.stdCost || 0);
+    const margin = price > 0 ? ((price - cost) / price) * 100 : -100;
+    const stdMargin = p.price > 0 ? ((p.price - cost) / p.price) * 100 : 0;
     if (margin < 20) {
-      list.push({
-        key: `margin-${o.id}`, severity: "高", type: "毛利率過低",
-        owner: "業務主管",
-        detail: `訂單 ${o.orderNo}（${o.productName}）毛利率僅 ${margin.toFixed(1)}%，低於標準 20%`
-      });
-    }
-    // 2. 交期延遲偵測
-    if (o.status === "已接單" && o.dueDate && o.dueDate < today) {
-      list.push({
-        key: `due-${o.id}`, severity: "高", type: "交期延遲",
-        owner: "生管課長",
-        detail: `訂單 ${o.orderNo}（${o.customerName}）預計交期 ${o.dueDate} 已逾期未出貨`
+      risks.push({
+        level: "high",
+        category: "毛利率異常波動",
+        title: `訂單 ${o.orderNo}（${o.customerName}）毛利率僅 ${margin.toFixed(1)}%（標準為 ${stdMargin.toFixed(1)}%）`,
+        detail: `成交單價 ${money(price)} 元，標準成本 ${money(cost)} 元，單筆毛利偏低。`,
+        owner: "業務部主管／財務審核"
       });
     }
   });
 
-  // 3. 呆滯庫存 / 庫存過高偵測
+  // 2. 交期延遲與缺料風險
+  orders.filter(o => o.status === "已接單").forEach(o => {
+    const p = products.find(x => x.code === o.productCode);
+    if (o.dueDate && o.dueDate < todayStr) {
+      risks.push({
+        level: "high",
+        category: "交期延遲警示",
+        title: `訂單 ${o.orderNo}（${o.customerName}）已超過預計交期 ${o.dueDate}`,
+        detail: `品項 ${o.productName} × ${o.qty} 尚未出貨，請立即協調生管或通知客戶。`,
+        owner: "生管課／業務負責人"
+      });
+    } else if (p && Number(p.stock) < Number(o.qty)) {
+      risks.push({
+        level: "med",
+        category: "備料不足風險",
+        title: `訂單 ${o.orderNo} 現有庫存不足以支應出貨`,
+        detail: `${o.productName} 需求 ${o.qty}，目前現有庫存僅 ${p.stock}，預計交期 ${o.dueDate}。`,
+        owner: "生管課－產線排程"
+      });
+    }
+  });
+
+  // 3. 呆滯庫存與安全庫存異常
   products.forEach(p => {
-    const safety = Number(p.safetyStock || 20);
-    if (Number(p.onHand || 0) > safety * 4) {
-      list.push({
-        key: `dead-${p.id}`, severity: "中", type: "呆滯庫存風險",
-        owner: "倉管主管",
-        detail: `${p.id}（${p.name}）現有庫存 ${p.onHand} 超過安全庫存 4 倍（${safety * 4}），建議檢視週轉率`
+    const avail = availableQty(p);
+    const openOrdersForP = orders.filter(o => o.status === "已接單" && o.productCode === p.code).length;
+    if (avail < Number(p.safety || 0)) {
+      risks.push({
+        level: avail < 0 ? "high" : "med",
+        category: "安全庫存預警",
+        title: `${p.code} ${p.name} 可用量（${avail}）低於安全庫存（${p.safety}）`,
+        detail: `現有庫存 ${p.stock}，已承諾 ${committedQty(p.code)}，建議立即啟動自動補貨。`,
+        owner: "資材課／採購專員"
+      });
+    } else if (Number(p.stock) >= Number(p.safety || 0) * 2.2 && openOrdersForP === 0) {
+      risks.push({
+        level: "med",
+        category: "呆滯庫存上升",
+        title: `${p.code} ${p.name} 庫存水位偏高（${p.stock} ${p.unit || ""}）且近期無未出貨訂單`,
+        detail: `庫存已達安全庫存 2.2 倍以上，資金積壓風險上升，建議納入業務促銷清單。`,
+        owner: "資材課／業務行銷部"
       });
     }
   });
 
-  // 4. 應收帳款逾期 / 額度超額
+  // 4. 客戶信用額度／應收帳款逾期風險
   customers.forEach(c => {
-    if (Number(c.overdueAmount || 0) > 0) {
-      list.push({
-        key: `ar-${c.id}`, severity: "高", type: "應收帳款逾期",
-        owner: "財務主管",
-        detail: `客戶 ${c.name} 有逾期帳款 NT$${fmtMoney(c.overdueAmount)}，請儘速催收`
+    const exposure = orders
+      .filter(o => o.customerCode === c.code && o.status !== "已取消")
+      .reduce((s, o) => s + Number(o.amount || 0), 0);
+    const limit = Number(c.creditLimit || 0);
+    if (limit > 0 && exposure >= limit * 0.8) {
+      risks.push({
+        level: exposure > limit ? "high" : "med",
+        category: "信用額度／應收風險",
+        title: `客戶 ${c.name} 累計交易／未結金額達 ${money(exposure)} 元（額度 ${money(limit)} 元）`,
+        detail: `額度使用率 ${((exposure / limit) * 100).toFixed(0)}%，付款條件：${c.terms}，出貨前請確認收款狀態。`,
+        owner: c.owner || "財務部應收帳款組"
       });
     }
   });
 
-  return list;
-}
+  detectedRisks = risks;
+  document.getElementById("statRisks").textContent = risks.length;
 
-function renderAlerts() {
-  const box = $("alertList");
-  const alerts = detectAlerts();
-  if (!alerts.length) {
-    box.innerHTML = `<div class="avail">目前無偵測到異常風險。</div>`;
+  const box = document.getElementById("riskAlertList");
+  if (!risks.length) {
+    box.innerHTML = `<div class="avail">✅ 目前各項毛利率、交期、庫存周轉與客戶信用額度皆處於健康區間。</div>`;
     return;
   }
-  box.innerHTML = alerts.map(a => {
-    const state = pushedAlerts[a.key];
-    return `
-      <div class="alert-item ${a.severity === '中' ? 'medium' : ''} ${state?.resolved ? 'resolved' : ''}">
-        <div>
-          <span class="badge ${a.severity === '高' ? 'warn' : 'amber'}">${a.severity}風險</span>
-          <span class="badge blue">${a.type}</span>
-          <span class="muted">負責：${a.owner}</span>
-          <div style="margin-top:4px;font-size:14px;">${a.detail}</div>
-        </div>
-        <div>
-          ${state?.pushed
-            ? `<span class="badge">已推播給 ${a.owner}</span>`
-            : `<button class="small warning" data-push="${a.key}" data-owner="${a.owner}" data-detail="${a.detail}">推播警示</button>`}
-        </div>
+  box.innerHTML = risks.map((r, idx) => `
+    <div class="alert-item ${r.level}">
+      <div>
+        <span class="status ${r.level === "high" ? "st-high" : "st-med"}">${esc(r.category)}</span>
+        <strong style="margin-left:6px">${esc(r.title)}</strong>
+        <div style="font-size:14px; color:#475569; margin-top:4px">${esc(r.detail)} ｜ <b>對應負責人：${esc(r.owner)}</b></div>
       </div>
-    `;
-  }).join("");
+      <button type="button" class="ai-btn secondary small" data-push-idx="${idx}">推播警示</button>
+    </div>
+  `).join("");
 
-  box.querySelectorAll("[data-push]").forEach(btn => {
+  box.querySelectorAll("[data-push-idx]").forEach(btn => {
     btn.onclick = async () => {
-      const k = btn.dataset.push;
-      pushedAlerts[k] = { pushed: true, owner: btn.dataset.owner };
-      await writeAudit("推播異常警示", btn.dataset.owner, btn.dataset.detail);
-      showMsg("alertMsg", `已推播警示給【${btn.dataset.owner}】並記錄於 Audit Log`, "ok");
-      renderAlerts();
-      updateStats();
+      const item = detectedRisks[Number(btn.dataset.pushIdx)];
+      if (!item) return;
+      try {
+        await addData("alerts_log", { ...item, pushedBy: currentUser.email });
+        showMsg("alertMsg", `已主動推播「${item.category}」警示通知給【${item.owner}】`, "ai");
+      } catch (err) {
+        showMsg("alertMsg", errorText(err), "err");
+      }
     };
   });
 }
 
-$("btnScanAlerts").onclick = () => {
-  renderAlerts();
-  updateStats();
-  showMsg("alertMsg", `風險掃描完成，共偵測到 ${detectAlerts().length} 項異常事件`, "ok");
+document.getElementById("btnPushAllAlerts").onclick = async () => {
+  if (!detectedRisks.length) return showMsg("alertMsg", "目前沒有需要推播的異常警示", "ok");
+  try {
+    for (const r of detectedRisks) {
+      await addData("alerts_log", { ...r, pushedBy: currentUser.email });
+    }
+    showMsg("alertMsg", `已將全部 ${detectedRisks.length} 筆風險預警推播至各對應負責人！`, "ai");
+  } catch (err) {
+    showMsg("alertMsg", errorText(err), "err");
+  }
 };
 
-// ===== 8. 自然語言查詢與 AI 助理 =====
-document.querySelectorAll("[data-q]").forEach(btn => {
-  btn.onclick = () => {
-    $("aiInput").value = btn.dataset.q;
-    handleAIQuery(btn.dataset.q);
-  };
-});
-$("btnAskAI").onclick = () => {
-  const q = $("aiInput").value.trim();
-  if (q) handleAIQuery(q);
-};
-$("aiInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") $("btnAskAI").click();
+// ---------------- 模組 B：智慧需求預測與自動補貨 ----------------
+function computeAndRenderForecast() {
+  const seasonFactor = Number(document.getElementById("aiSeason").value || 1);
+  const promoRate = Number(document.getElementById("aiPromo").value || 0);
+  const extRate = Number(document.getElementById("aiExternal").value || 0);
+  const combinedMultiplier = seasonFactor * (1 + promoRate + extRate);
+
+  currentForecasts = products.map(p => {
+    // 結合系統實際接單量與歷史月均銷量作為基準
+    const actualOrderQty = orders
+      .filter(o => o.productCode === p.code && o.status !== "已取消")
+      .reduce((s, o) => s + Number(o.qty || 0), 0);
+    const baseSales = Math.max(Number(p.baseMonthlySales || 60), actualOrderQty);
+    const predictedDemand = Math.round(baseSales * combinedMultiplier);
+    const avail = availableQty(p);
+    const safety = Number(p.safety || 0);
+    const targetStock = predictedDemand + safety;
+    const suggestQty = Math.max(0, targetStock - avail);
+    const actionType = p.code.startsWith("FG-") ? "生產工單建議" : "採購請購建議";
+
+    return {
+      code: p.code,
+      name: p.name,
+      unit: p.unit || "件",
+      baseSales,
+      predictedDemand,
+      avail,
+      safety,
+      suggestQty,
+      actionType
+    };
+  });
+
+  document.getElementById("forecastTable").innerHTML = currentForecasts.map(f => `
+    <tr class="${f.suggestQty > 0 ? "low" : ""}">
+      <td>${esc(f.code)}</td>
+      <td>${esc(f.name)}</td>
+      <td class="num">${money(f.baseSales)}</td>
+      <td class="num"><b>${money(f.predictedDemand)}</b></td>
+      <td class="num">${money(f.avail)}</td>
+      <td class="num">${money(f.safety)}</td>
+      <td class="num"><b>${f.suggestQty > 0 ? money(f.suggestQty) + " " + esc(f.unit) : "0（庫存充足）"}</b></td>
+      <td>${f.suggestQty > 0 ? `<span class="badge-ai">${esc(f.actionType)}</span>` : "維持現狀"}</td>
+    </tr>
+  `).join("") || '<tr><td colspan="8">請先至「庫存查詢」載入產品資料</td></tr>';
+}
+
+["aiSeason", "aiPromo", "aiExternal"].forEach(id => {
+  document.getElementById(id).onchange = computeAndRenderForecast;
 });
 
-function appendChat(role, html) {
-  const box = $("chatBox");
+document.getElementById("btnGenReplenish").onclick = async () => {
+  const needed = currentForecasts.filter(f => f.suggestQty > 0);
+  if (!needed.length) {
+    return showMsg("forecastMsg", "目前所有品項可用庫存皆足以支應預測需求與安全庫存，無需產生補貨單。", "ok");
+  }
+  const seasonText = document.getElementById("aiSeason").selectedOptions[0].text;
+  const promoText = document.getElementById("aiPromo").selectedOptions[0].text;
+  const extText = document.getElementById("aiExternal").selectedOptions[0].text;
+  const paramSummary = `${seasonText} / ${promoText} / ${extText}`;
+
+  const today = new Date();
+  const ymd = today.getFullYear() + String(today.getMonth() + 1).padStart(2, "0") + String(today.getDate()).padStart(2, "0");
+
+  try {
+    let seq = replenishments.length + 1;
+    for (const item of needed) {
+      const docNo = `PR${ymd}-${String(seq++).padStart(3, "0")}`;
+      await setData("replenishment_orders", docNo, {
+        docNo,
+        type: item.actionType,
+        productCode: item.code,
+        productName: item.name,
+        qty: item.suggestQty,
+        unit: item.unit,
+        predictedDemand: item.predictedDemand,
+        params: paramSummary,
+        status: "待生管／採購核准"
+      });
+    }
+    showMsg("forecastMsg", `已根據 AI 預測模型自動產生 ${needed.length} 張補貨／生產建議單！`, "ai");
+    await refreshAll();
+  } catch (err) {
+    showMsg("forecastMsg", errorText(err), "err");
+  }
+};
+
+function renderReplenishHistory() {
+  const rows = replenishments.slice().reverse();
+  document.getElementById("replenishListTable").innerHTML = rows.map(r => `
+    <tr>
+      <td><b>${esc(r.docNo)}</b></td>
+      <td><span class="badge-ai">${esc(r.type)}</span></td>
+      <td>${esc(r.productCode)} ${esc(r.productName)}</td>
+      <td class="num"><b>${money(r.qty)}</b> ${esc(r.unit || "")}</td>
+      <td style="white-space:normal; min-width:220px; font-size:14px">${esc(r.params)}</td>
+      <td><span class="status st-open">${esc(r.status)}</span></td>
+    </tr>
+  `).join("") || '<tr><td colspan="6">尚未產生補貨／生產建議單</td></tr>';
+}
+
+// ---------------- 模組 C：自然語言查詢與 AI 助理 ----------------
+function appendChat(sender, htmlContent, isAI = false) {
+  const box = document.getElementById("aiChatBox");
   const div = document.createElement("div");
-  div.className = "chat-msg " + role;
-  div.innerHTML = html;
+  div.className = "chat-msg " + (isAI ? "chat-ai" : "chat-user");
+  div.innerHTML = `<div class="chat-meta">${esc(sender)}</div><div class="mini-report">${htmlContent}</div>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
 
-function handleAIQuery(q) {
-  appendChat("user", q);
-  $("aiInput").value = "";
-  let reply = "";
+function generateAIResponse(question) {
+  const q = question.trim();
+  const activeOrders = orders.filter(o => o.status !== "已取消");
 
-  if (q.includes("報廢") || q.includes("產線")) {
-    const worst = [...scrapLineData].sort((a, b) => b.rate - a.rate)[0];
-    reply = `<b>【上月產線報廢率分析報表】</b><br>報廢率最高為 <b>${worst.line}（${worst.rate}%）</b>，主因為：${worst.reason}。` +
-      `<table><thead><tr><th>產線</th><th class="num">產出</th><th class="num">報廢</th><th class="num">報廢率</th><th>主因</th></tr></thead><tbody>` +
-      scrapLineData.map(s => `<tr><td>${s.line}</td><td class="num">${s.output}</td><td class="num">${s.scrap}</td><td class="num"><b>${s.rate}%</b></td><td>${s.reason}</td></tr>`).join("") +
-      `</tbody></table>`;
-  } else if (q.includes("毛利")) {
-    const lowOrders = orders.filter(o => {
-      if (o.status === "已取消") return false;
-      const p = products.find(x => x.id === o.productId);
-      const cost = Number(o.costSnapshot ?? p?.cost ?? 0);
-      return o.unitPrice > 0 && ((o.unitPrice - cost) / o.unitPrice) * 100 < 20;
-    });
-    if (lowOrders.length) {
-      reply = `<b>【低於標準毛利率（20%）訂單診斷】</b><br>共發現 <b>${lowOrders.length}</b> 張異常訂單：` +
-        `<table><thead><tr><th>訂單</th><th>產品</th><th class="num">成本</th><th class="num">單價</th><th class="num">毛利率</th></tr></thead><tbody>` +
-        lowOrders.map(o => {
-          const p = products.find(x => x.id === o.productId);
-          const cost = Number(o.costSnapshot ?? p?.cost ?? 0);
-          const m = (((o.unitPrice - cost) / o.unitPrice) * 100).toFixed(1);
-          return `<tr><td>${o.orderNo}</td><td>${o.productName}</td><td class="num">${cost}</td><td class="num">${o.unitPrice}</td><td class="num" style="color:var(--warn)"><b>${m}%</b></td></tr>`;
-        }).join("") +
-        `</tbody></table>原因多為接單單價低於建議售價或成本上升，建議主管覆核報價折讓。`;
-    } else {
-      reply = `目前所有有效訂單的毛利率均高於標準（20%），無低毛利異常。`;
+  // 情境 1：詢問訂單毛利為什麼低於標準
+  if (q.includes("毛利") || q.includes("成本") || q.includes("賺")) {
+    if (!activeOrders.length) {
+      return `目前系統內尚無有效銷售訂單。建議您先至「接單」分頁建立一筆折扣單價訂單（例如將鋁合金踏板單價設為 480 元），我就能立即為您拆解毛利差異！`;
     }
-  } else if (q.includes("庫存") || q.includes("不足")) {
-    const shorts = products.filter(p => (Number(p.onHand || 0) - getCommittedQty(p.id)) < Number(p.safetyStock || 0));
-    if (shorts.length) {
-      reply = `<b>【庫存不足品項彙整】</b><br>目前有 <b>${shorts.length}</b> 項產品低於安全庫存：` +
-        shorts.map(p => `<br>• <b>${p.id} ${p.name}</b>：可用量 ${Number(p.onHand||0)-getCommittedQty(p.id)} / 安全庫存 ${p.safetyStock}`).join("") +
-        `<br>建議前往「6. 智慧需求預測與自動補貨」一鍵產生補貨建議單。`;
-    } else {
-      reply = `目前所有產品可用量均高於安全庫存，供應狀況正常。`;
-    }
-  } else if (q.includes("客戶") || q.includes("額度") || q.includes("信用")) {
-    const list = customers.map(c => ({ ...c, used: getUsedCredit(c.id), limit: Number(c.creditLimit || 0) }))
-      .filter(c => c.limit > 0 && (c.used / c.limit >= 0.8 || c.overdueAmount > 0));
-    if (list.length) {
-      reply = `<b>【高風險信用客戶名單】</b>` +
-        list.map(c => `<br>• <b>${c.name}</b>：已用 $${fmtMoney(c.used)} / 額度 $${fmtMoney(c.limit)}｜逾期 $${fmtMoney(c.overdueAmount || 0)}`).join("");
-    } else {
-      reply = `目前所有客戶信用額度使用率皆低於 80%，且無逾期帳款。`;
-    }
-  } else {
-    reply = `已收到您的查詢：「${q}」。目前系統即時統計：產品 <b>${products.length}</b> 項、未出貨訂單 <b>${orders.filter(o=>o.status==="已接單").length}</b> 筆、客戶 <b>${customers.length}</b> 家、待處理異常 <b>${detectAlerts().length}</b> 項。您可以詢問「報廢率」、「毛利」、「庫存不足」或「客戶額度」獲得更詳細的報表。`;
-  }
-  appendChat("ai", reply);
-}
+    const analyzed = activeOrders.map(o => {
+      const p = products.find(x => x.code === o.productCode) || { price: o.price, stdCost: 0 };
+      const stdCost = Number(p.stdCost || 0);
+      const stdMargin = p.price > 0 ? ((p.price - stdCost) / p.price) * 100 : 0;
+      const actualMargin = o.price > 0 ? ((o.price - stdCost) / o.price) * 100 : 0;
+      const diff = actualMargin - stdMargin;
+      let reason = "符合標準定價毛利";
+      if (o.price < p.price && o.price >= stdCost) {
+        reason = `業務接單折讓（成交價 ${money(o.price)} 低於牌價 ${money(p.price)}，折讓 ${money(p.price - o.price)} 元/單位）`;
+      } else if (o.price < stdCost) {
+        reason = `⚠️ 嚴重虧損接單（成交價 ${money(o.price)} 已低於標準製造成本 ${money(stdCost)}）`;
+      }
+      return { ...o, stdCost, stdMargin, actualMargin, diff, reason };
+    }).sort((a, b) => a.actualMargin - b.actualMargin);
 
-// ===== 9. 批次匯入／匯出 CSV =====
-function downloadCSV(filename, rows) {
-  const bom = "\uFEFF";
-  const csv = bom + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-}
+    const lowest = analyzed[0];
+    const rowsHtml = analyzed.slice(0, 5).map(x => `
+      <tr>
+        <td>${esc(x.orderNo)}</td>
+        <td>${esc(x.customerName)}</td>
+        <td class="num">${money(x.price)} / ${money(x.stdCost)}</td>
+        <td class="num"><b>${x.actualMargin.toFixed(1)}%</b> (標準 ${x.stdMargin.toFixed(1)}%)</td>
+        <td style="white-space:normal">${esc(x.reason)}</td>
+      </tr>
+    `).join("");
 
-$("btnExportProducts").onclick = () => {
-  const rows = [["id","name","cost","price","onHand","safetyStock","baseMonthlyDemand"]];
-  products.forEach(p => rows.push([p.id, p.name, p.cost||0, p.price||0, p.onHand||0, p.safetyStock||0, p.baseMonthlyDemand||30]));
-  downloadCSV("erp_products.csv", rows);
-  showMsg("csvMsg", "已匯出 erp_products.csv", "ok");
-};
-
-$("btnExportOrders").onclick = () => {
-  const rows = [["orderNo","customerId","productId","qty","unitPrice","dueDate","status"]];
-  orders.forEach(o => rows.push([o.orderNo, o.customerId, o.productId, o.qty, o.unitPrice, o.dueDate||"", o.status]));
-  downloadCSV("erp_orders.csv", rows);
-  showMsg("csvMsg", "已匯出 erp_orders.csv", "ok");
-};
-
-$("importProductsFile").onchange = async (e) => {
-  const file = e.target.files[0];
-  if (!file || !db) return;
-  const text = await file.text();
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-  let count = 0;
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(",").map(s => s.replace(/^"|"$/g, "").trim());
-    if (!cols[0]) continue;
-    await setDoc(doc(db, "products", cols[0]), {
-      name: cols[1] || cols[0],
-      cost: Number(cols[2] || 0),
-      price: Number(cols[3] || 0),
-      onHand: Number(cols[4] || 0),
-      safetyStock: Number(cols[5] || 0),
-      baseMonthlyDemand: Number(cols[6] || 30)
-    }, { merge: true });
-    count++;
-  }
-  await writeAudit("CSV 批次匯入", "產品主檔", `匯入 ${count} 筆產品資料`);
-  showMsg("csvMsg", `成功匯入 ${count} 筆產品資料`, "ok");
-  e.target.value = "";
-  await loadAllData();
-};
-
-$("importOrdersFile").onchange = async (e) => {
-  const file = e.target.files[0];
-  if (!file || !db) return;
-  const text = await file.text();
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-  let count = 0;
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(",").map(s => s.replace(/^"|"$/g, "").trim());
-    if (!cols[0] || !cols[1] || !cols[2]) continue;
-    const c = customers.find(x => x.id === cols[1]);
-    const p = products.find(x => x.id === cols[2]);
-    await addDoc(collection(db, "orders"), {
-      orderNo: cols[0], customerId: cols[1], customerName: c?.name || cols[1],
-      productId: cols[2], productName: p?.name || cols[2],
-      qty: Number(cols[3] || 1), unitPrice: Number(cols[4] || p?.price || 0),
-      costSnapshot: Number(p?.cost || 0),
-      dueDate: cols[5] || "", status: cols[6] || "已接單",
-      createdBy: operatorName(), createdAt: serverTimestamp()
-    });
-    count++;
-  }
-  await writeAudit("CSV 批次匯入", "訂單清單", `匯入 ${count} 筆訂單資料`);
-  showMsg("csvMsg", `成功匯入 ${count} 筆訂單資料`, "ok");
-  e.target.value = "";
-  await loadAllData();
-};
-
-// ===== 10. 操作稽核紀錄 =====
-function renderAuditLogs() {
-  const tbody = $("auditTable");
-  tbody.innerHTML = "";
-  auditLogs.slice(0, 50).forEach(l => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${fmtTime(l.createdAt)}</td>
-      <td>${l.actor || "-"}</td>
-      <td><span class="badge gray">${l.action}</span></td>
-      <td><b>${l.target || "-"}</b></td>
-      <td class="wrap">${l.detail || "-"}</td>
+    return `
+      <p style="margin:0 0 8px">📊 <b>訂單毛利診斷報告</b>：目前毛利率最低的訂單為 <b>${esc(lowest.orderNo)}（${esc(lowest.customerName)}）</b>，實際毛利率為 <b>${lowest.actualMargin.toFixed(1)}%</b>（標準毛利率 ${lowest.stdMargin.toFixed(1)}%）。</p>
+      <div class="table-wrap"><table class="ai-table">
+        <thead><tr><th>訂單號</th><th>客戶</th><th class="num">單價/成本</th><th class="num">實際毛利率</th><th>AI 根因診斷</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>
+      <p style="margin:8px 0 0">💡 <b>AI 建議</b>：針對毛利率低於 25% 的專案報價，建議於接單系統設定「低於牌價 9 折需經業務主管核准」卡控規則。</p>
     `;
-    tbody.appendChild(tr);
-  });
+  }
+
+  // 情境 2：詢問產線報廢率
+  if (q.includes("產線") || q.includes("報廢") || q.includes("良率") || q.includes("生產")) {
+    const sorted = [...PRODUCTION_LINES].sort((a, b) => b.rate - a.rate);
+    const top = sorted[0];
+    const rowsHtml = sorted.map(l => `
+      <tr class="${l.rate > 3 ? "low" : ""}">
+        <td>${esc(l.line)}</td>
+        <td class="num">${money(l.output)}</td>
+        <td class="num">${money(l.scrap)}</td>
+        <td class="num"><b>${l.rate.toFixed(2)}%</b></td>
+        <td style="white-space:normal">${esc(l.mainCause)}</td>
+      </tr>
+    `).join("");
+
+    return `
+      <p style="margin:0 0 8px">🏭 <b>上月各產線報廢率分析報表</b>：報廢率最高為 <b>${esc(top.line)}</b>，報廢率達 <b>${top.rate}%</b>（報廢 ${top.scrap} 件 / 總產出 ${top.output} 件）。</p>
+      <div class="table-wrap"><table class="ai-table">
+        <thead><tr><th>產線名稱</th><th class="num">總產出</th><th class="num">報廢數</th><th class="num">報廢率</th><th>主要異常根因</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>
+      <p style="margin:8px 0 0">💡 <b>AI 建議</b>：已通知 <b>${esc(top.owner)}</b> 調整 CNC 刀具壽命預警參數（建議每加工 350 件提前換刀），預估可將報廢率降至 1.2% 以下。</p>
+    `;
+  }
+
+  // 情境 3：詢問缺貨、補貨或呆滯庫存風險
+  if (q.includes("庫存") || q.includes("缺貨") || q.includes("呆滯") || q.includes("補貨")) {
+    if (!products.length) return `目前系統尚無產品資料，請先至「庫存查詢」載入範例資料。`;
+    const rowsHtml = products.map(p => {
+      const avail = availableQty(p);
+      const status = avail < Number(p.safety) ? "⚠️ 低於安全庫存（需補貨）" : (p.stock > p.safety * 2 ? "📦 庫存偏高（注意周轉）" : "✅ 水位健康");
+      return `<tr><td>${esc(p.code)} ${esc(p.name)}</td><td class="num">${money(p.stock)}</td><td class="num">${money(avail)}</td><td class="num">${money(p.safety)}</td><td>${status}</td></tr>`;
+    }).join("");
+
+    return `
+      <p style="margin:0 0 8px">📦 <b>即時庫存健康度總覽</b>（共 ${products.length} 項主檔產品）：</p>
+      <div class="table-wrap"><table class="ai-table">
+        <thead><tr><th>產品</th><th class="num">現有庫存</th><th class="num">可用量</th><th class="num">安全庫存</th><th>AI 庫存診斷</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>
+      <p style="margin:8px 0 0">💡 <b>AI 建議</b>：您可直接在下方「智慧需求預測與自動補貨」區塊點擊一鍵產生採購／生產建議單。</p>
+    `;
+  }
+
+  // 情境 4：詢問客戶信用額度或銷售排行
+  if (q.includes("客戶") || q.includes("信用") || q.includes("額度") || q.includes("銷售")) {
+    const custSummary = customers.map(c => {
+      const total = activeOrders.filter(o => o.customerCode === c.code).reduce((s, o) => s + Number(o.amount || 0), 0);
+      const usage = c.creditLimit > 0 ? (total / c.creditLimit) * 100 : 0;
+      return { ...c, total, usage };
+    }).sort((a, b) => b.total - a.total);
+
+    const rowsHtml = custSummary.map(c => `
+      <tr class="${c.usage >= 80 ? "low" : ""}">
+        <td>${esc(c.name)}</td>
+        <td>${esc(c.terms)}</td>
+        <td class="num">${money(c.total)}</td>
+        <td class="num">${money(c.creditLimit)}</td>
+        <td class="num"><b>${c.usage.toFixed(1)}%</b></td>
+      </tr>
+    `).join("");
+
+    return `
+      <p style="margin:0 0 8px">🤝 <b>客戶交易金額與信用額度風險表</b>：</p>
+      <div class="table-wrap"><table class="ai-table">
+        <thead><tr><th>客戶名稱</th><th>付款條件</th><th class="num">累計有效訂單</th><th class="num">信用額度</th><th class="num">額度使用率</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div>
+      <p style="margin:8px 0 0">💡 <b>AI 建議</b>：額度使用率超過 80% 的客戶建議採「先收款後出貨」控管應收帳款逾期風險。</p>
+    `;
+  }
+
+  // 預設綜合營運摘要
+  const totalSales = activeOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
+  return `
+    <p style="margin:0 0 6px">已為您檢索「<b>${esc(q)}</b>」相關之即時 ERP 營運數據摘要：</p>
+    <ul style="margin:4px 0 8px; padding-left:20px">
+      <li><b>有效銷售訂單總額</b>：${money(totalSales)} 元（共 ${activeOrders.length} 筆有效訂單）</li>
+      <li><b>產品品項與風險</b>：共 ${products.length} 項產品，目前偵測到 <b>${detectedRisks.length}</b> 項營運風險警示</li>
+      <li><b>建議後續提問</b>：您可以試著問「<i>這張訂單毛利為什麼低於標準？</i>」或「<i>上個月哪條產線報廢率最高？</i>」以獲取細部診斷表格。</li>
+    </ul>
+  `;
 }
 
-// ===== 11. 載入範例資料 =====
-$("btnSeed").onclick = async () => {
-  if (!db) return showMsg("seedMsg", "請先設定 firebaseConfig", "err");
-  const seedProducts = [
-    { id: "P001", name: "CNC 雙速齒盤組", cost: 820, price: 1250, onHand: 45, safetyStock: 30, baseMonthlyDemand: 40 },
-    { id: "P002", name: "鈦合金輕量鏈條", cost: 480, price: 880, onHand: 160, safetyStock: 25, baseMonthlyDemand: 35 },
-    { id: "P003", name: "油壓碟煞卡鉗", cost: 1100, price: 1650, onHand: 18, safetyStock: 20, baseMonthlyDemand: 28 }
-  ];
-  const seedCustomers = [
-    { id: "C001", name: "捷安特經銷北區", terms: "月結30天", creditLimit: 200000, overdueAmount: 0 },
-    { id: "C002", name: "美利達旗艦店", terms: "月結60天", creditLimit: 150000, overdueAmount: 18500 },
-    { id: "C003", name: "單車工場", terms: "月結30天", creditLimit: 60000, overdueAmount: 0 },
-    { id: "C004", name: "環島租賃聯盟", terms: "現金", creditLimit: 50000, overdueAmount: 0 },
-    { id: "C005", name: "極風競技車行", terms: "月結30天", creditLimit: 80000, overdueAmount: 0 }
-  ];
-  for (const p of seedProducts) {
-    const { id, ...data } = p;
-    await setDoc(doc(db, "products", id), data);
-  }
-  for (const c of seedCustomers) {
-    const { id, ...data } = c;
-    await setDoc(doc(db, "customers", id), data);
-  }
-  await writeAudit("載入範例資料", "系統初始化", "寫入 3 項產品與 5 家客戶範例資料");
-  showMsg("seedMsg", "已成功載入 3 項產品與 5 家客戶範例資料！", "ok");
-  await loadAllData();
+function handleAskAI() {
+  const input = document.getElementById("aiQueryInput");
+  const q = input.value.trim();
+  if (!q) return;
+  appendChat(currentProfile?.name || "使用者", esc(q), false);
+  input.value = "";
+  const replyHtml = generateAIResponse(q);
+  appendChat("鐵馬精工 AI 決策助理", replyHtml, true);
+}
+
+document.getElementById("btnAskAI").onclick = handleAskAI;
+document.getElementById("aiQueryInput").onkeydown = (e) => {
+  if (e.key === "Enter") handleAskAI();
 };
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.onclick = () => {
+    document.getElementById("aiQueryInput").value = chip.dataset.q;
+    handleAskAI();
+  };
+});
 </script>
 </body>
 </html>
