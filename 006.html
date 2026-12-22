@@ -13,8 +13,7 @@
     2. 庫存查詢：現有庫存、已承諾量、可用量、安全庫存警示
     3. 接單：選客戶與產品，即時顯示可用量，不足時提醒
     4. 訂單清單：出貨（扣庫存）、取消訂單
-    5. 產品主檔：新增、列出、修改、刪除產品主檔（以料號為文件編號）
-    6. 個人資料：檢視／編輯個人資料、寄送密碼重設信
+    5. 個人資料：檢視／編輯個人資料、寄送密碼重設信
 
   Firestore 集合：
     users      使用者與角色（起始範本建立，擴充個人資料欄位）
@@ -109,7 +108,6 @@
   <button data-tab="tabStock" class="active">庫存查詢</button>
   <button data-tab="tabOrder">接單</button>
   <button data-tab="tabList">訂單清單</button>
-  <button data-tab="tabProducts">產品主檔</button>
   <button data-tab="tabProfile">個人資料</button>
 </nav>
 
@@ -191,61 +189,6 @@
           <tbody id="orderTable"></tbody>
         </table></div>
         <div id="listMsg" class="msg"></div>
-      </div>
-    </div>
-
-    <!-- ========== 產品主檔 ========== -->
-    <div id="tabProducts" class="tab hidden">
-      <div class="card">
-        <h2 id="prodFormTitle">新增產品主檔</h2>
-        <p style="margin:0 0 8px">以「料號」作為資料庫唯一編號（不可重複）。</p>
-        <div class="row">
-          <div>
-            <label for="pmCode">料號 *</label>
-            <input id="pmCode" type="text" placeholder="例如：FG-004">
-          </div>
-          <div>
-            <label for="pmName">品名 *</label>
-            <input id="pmName" type="text" placeholder="例如：碳纖維把手">
-          </div>
-          <div>
-            <label for="pmUnit">單位 *</label>
-            <input id="pmUnit" type="text" placeholder="例如：支、個、對">
-          </div>
-        </div>
-        <div class="row">
-          <div>
-            <label for="pmStdCost">標準成本 *</label>
-            <input id="pmStdCost" type="number" min="0" step="1" placeholder="0">
-          </div>
-          <div>
-            <label for="pmSafety">安全庫存 *</label>
-            <input id="pmSafety" type="number" min="0" step="1" placeholder="0">
-          </div>
-        </div>
-        <div class="btn-group">
-          <button id="btnSaveProduct">新增產品</button>
-          <button id="btnCancelProductEdit" type="button" class="secondary hidden">取消修改</button>
-        </div>
-        <div id="prodFormMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <h2>產品主檔清單</h2>
-        <div class="table-wrap"><table>
-          <thead>
-            <tr>
-              <th>料號</th>
-              <th>品名</th>
-              <th>單位</th>
-              <th class="num">標準成本</th>
-              <th class="num">安全庫存</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="prodMasterTable"></tbody>
-        </table></div>
-        <div id="prodListMsg" class="msg"></div>
       </div>
     </div>
 
@@ -544,146 +487,7 @@ async function refreshAll() {
   renderStock();
   renderOrderForm();
   renderOrders();
-  renderProductMaster();
   renderProfile();
-}
-
-// ---------------- 產品主檔（新增、列出、修改、刪除） ----------------
-let editingProductCode = null;
-
-function resetProductForm() {
-  editingProductCode = null;
-  document.getElementById("prodFormTitle").textContent = "新增產品主檔";
-  const codeInput = document.getElementById("pmCode");
-  codeInput.value = "";
-  codeInput.readOnly = false;
-  document.getElementById("pmName").value = "";
-  document.getElementById("pmUnit").value = "";
-  document.getElementById("pmStdCost").value = "";
-  document.getElementById("pmSafety").value = "";
-  document.getElementById("btnSaveProduct").textContent = "新增產品";
-  document.getElementById("btnCancelProductEdit").classList.add("hidden");
-}
-
-function renderProductMaster() {
-  document.getElementById("prodMasterTable").innerHTML = products.map(p => `
-    <tr>
-      <td>${esc(p.code)}</td>
-      <td>${esc(p.name)}</td>
-      <td>${esc(p.unit || "")}</td>
-      <td class="num">${money(p.stdCost)}</td>
-      <td class="num">${money(p.safety)}</td>
-      <td>
-        <button class="small secondary" data-edit-prod="${esc(p.code)}">修改</button>
-        <button class="small danger" data-del-prod="${esc(p.code)}">刪除</button>
-      </td>
-    </tr>
-  `).join("") || '<tr><td colspan="6">尚無產品主檔資料</td></tr>';
-
-  document.querySelectorAll("[data-edit-prod]").forEach(b => {
-    b.onclick = () => startEditProduct(b.dataset.editProd);
-  });
-  document.querySelectorAll("[data-del-prod]").forEach(b => {
-    b.onclick = () => removeProduct(b.dataset.delProd);
-  });
-}
-
-function startEditProduct(code) {
-  const p = products.find(x => x.code === code);
-  if (!p) return;
-  editingProductCode = p.code;
-  document.getElementById("prodFormTitle").textContent = `修改產品主檔（${p.code}）`;
-  const codeInput = document.getElementById("pmCode");
-  codeInput.value = p.code;
-  codeInput.readOnly = true;
-  document.getElementById("pmName").value = p.name || "";
-  document.getElementById("pmUnit").value = p.unit || "";
-  document.getElementById("pmStdCost").value = p.stdCost ?? 0;
-  document.getElementById("pmSafety").value = p.safety ?? 0;
-  document.getElementById("btnSaveProduct").textContent = "儲存修改";
-  document.getElementById("btnCancelProductEdit").classList.remove("hidden");
-  document.getElementById("prodFormMsg").className = "msg";
-}
-
-document.getElementById("btnCancelProductEdit").onclick = () => {
-  resetProductForm();
-  document.getElementById("prodFormMsg").className = "msg";
-};
-
-document.getElementById("btnSaveProduct").onclick = async () => {
-  const code = document.getElementById("pmCode").value.trim().toUpperCase();
-  const name = document.getElementById("pmName").value.trim();
-  const unit = document.getElementById("pmUnit").value.trim();
-  const stdCostRaw = document.getElementById("pmStdCost").value;
-  const safetyRaw = document.getElementById("pmSafety").value;
-  const stdCost = Number(stdCostRaw);
-  const safety = Number(safetyRaw);
-
-  if (!code) return showMsg("prodFormMsg", "請輸入料號", "err");
-  if (code.includes("/")) return showMsg("prodFormMsg", "料號不可包含斜線 (/)", "err");
-  if (!name) return showMsg("prodFormMsg", "請輸入品名", "err");
-  if (!unit) return showMsg("prodFormMsg", "請輸入單位", "err");
-  if (stdCostRaw === "" || Number.isNaN(stdCost) || stdCost < 0) {
-    return showMsg("prodFormMsg", "標準成本必須為大於或等於 0 的數字", "err");
-  }
-  if (safetyRaw === "" || !Number.isInteger(safety) || safety < 0) {
-    return showMsg("prodFormMsg", "安全庫存必須為大於或等於 0 的整數", "err");
-  }
-
-  try {
-    if (!editingProductCode) {
-      // 新增模式：檢查料號不可重複（比對快取與 Firestore 現有文件）
-      const dupLocal = products.some(x => String(x.code).toUpperCase() === code);
-      const dupRemote = await getData("products", code);
-      if (dupLocal || dupRemote) {
-        return showMsg("prodFormMsg", `料號「${code}」已存在，不可重複建立！`, "err");
-      }
-      await setData("products", code, {
-        code,
-        name,
-        unit,
-        stdCost,
-        safety,
-        price: 0,
-        stock: 0,
-        createdBy: currentUser.email,
-        createdAt: serverTimestamp()
-      });
-      showMsg("prodFormMsg", `已新增產品主檔：${code} ${name}`, "ok");
-    } else {
-      // 修改模式：保留原有的 stock 與 price 欄位，更新產品主檔欄位
-      await setData("products", editingProductCode, {
-        code: editingProductCode,
-        name,
-        unit,
-        stdCost,
-        safety
-      });
-      showMsg("prodFormMsg", `已更新產品主檔：${editingProductCode} ${name}`, "ok");
-    }
-    resetProductForm();
-    await refreshAll();
-  } catch (err) {
-    showMsg("prodFormMsg", errorText(err), "err");
-  }
-};
-
-async function removeProduct(code) {
-  const p = products.find(x => x.code === code);
-  if (!p) return;
-  const hasOpenOrder = orders.some(o => o.productCode === code && o.status === "已接單");
-  if (hasOpenOrder) {
-    return showMsg("prodListMsg", `料號 ${code} 尚有未出貨的「已接單」訂單，無法刪除！`, "err");
-  }
-  if (!confirm(`確定要刪除產品主檔「${code} ${p.name}」嗎？此動作無法復原。`)) return;
-  try {
-    await deleteData("products", code);
-    if (editingProductCode === code) resetProductForm();
-    showMsg("prodListMsg", `已刪除產品主檔：${code} ${p.name}`, "ok");
-    await refreshAll();
-  } catch (err) {
-    showMsg("prodListMsg", errorText(err), "err");
-  }
 }
 
 // ---------------- 庫存查詢 ----------------
